@@ -1,6 +1,6 @@
 // =========================================================
 // 마스코트: 웃는 동전
-// 오른쪽 아래 제자리에 떠 있다가, 누르면 동전 던지듯 한 바퀴 뒤집히며 말풍선으로 말합니다.
+// 오른쪽 아래에 떠 있다가, 누르면 동전 던지듯 한 바퀴 뒤집히며 말풍선으로 말합니다.
 // 대사는 아래 PAGE_LINES(페이지별 첫마디)와 TIPS(돌아가며 하는 말)만 고치면 됩니다.
 // 모양과 움직임은 css/site.css의 "마스코트" 부분에 있습니다.
 // =========================================================
@@ -91,7 +91,41 @@
   });
   bubble.addEventListener("click", () => { clearTimeout(hideTimer); bubble.hidden = true; });
 
-  // 스크롤해도 움직이지 않고 오른쪽 아래 제자리에 그대로 있습니다.
+  // ---------- 스크롤하면 느리게 따라오기 ----------
+  // 스크롤한 만큼 페이지와 함께 밀려났다가, 원래 자리(오른쪽 아래)로 천천히 돌아옵니다.
+  // 떨림 방지: 스크롤 이벤트에서는 밀린 양만 모아 두고, 화면을 그리는 순간(requestAnimationFrame)에
+  // "밀리기 + 돌아오기"를 한 번에 계산해 한 번만 움직입니다.
+  if (!still) {
+    let offset = 0;            // 제자리에서 떨어진 거리(px). 음수 = 위로 밀림
+    let pending = 0;           // 아직 반영 안 한 스크롤 양
+    let lastY = window.scrollY, lastT = 0, raf = 0;
+    const limitUp = () => -(innerHeight + 40);
+    const limitDown = () => root.offsetHeight + 40;
+    // 돌아오는 빠르기: 가까우면 빨리(약 0.1초), 화면 밖까지 밀리면 천천히(약 0.8초 단위로 줄어듦)
+    const tau = (d) => 0.08 + 0.7 * Math.pow(Math.min(1, d / Math.max(1, innerHeight)), 0.6);
+    root.style.willChange = "transform";
+
+    function frame(now) {
+      const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
+      lastT = now;
+      offset = Math.max(limitUp(), Math.min(limitDown(), offset + pending));
+      pending = 0;
+      offset *= Math.exp(-dt / tau(Math.abs(offset)));
+      if (Math.abs(offset) < 0.4) {
+        offset = 0; root.style.transform = ""; raf = 0; lastT = 0;
+        return;
+      }
+      root.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+      raf = requestAnimationFrame(frame);
+    }
+
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      pending -= y - lastY;
+      lastY = y;
+      if (!raf) raf = requestAnimationFrame(frame);
+    }, { passive: true });
+  }
 
   // 처음 들어온 방문자에게만 한 번 "눌러 보십시오!" 힌트
   try {
