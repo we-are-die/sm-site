@@ -54,6 +54,11 @@
     .versus { display: grid; gap: 10px; }
     .versus > div { background: var(--white); border-radius: 14px; padding: 12px 14px; }
     .versus > div:last-child { background: var(--mark); }
+    /* 이미지 카드 (캔바) */
+    .track.imgs { grid-auto-columns: min(520px, 90%, 60vh); }
+    .card.img { padding: 0; background: #fff; }
+    .card.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card.img a { display: block; height: 100%; cursor: zoom-in; }
     .controls { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
     .controls .pos { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 60px; text-align: center; }
 
@@ -69,7 +74,7 @@
 <main>
   <div class="wrap page-top">
     <h1><span class="hl">카드뉴스</span></h1>
-    <p class="lead">경제를 처음 접하는 친구들을 위해, 꼭 알아야 할 개념 10가지를 한 편에 카드 아홉 장으로 풀었어요. 옆으로 넘겨 보세요.</p>
+    <p class="lead">경제를 처음 접하는 친구들을 위해 꼭 알아야 할 개념과 요즘 경제 이야기를 카드뉴스로 풀었습니다. 옆으로 넘겨 보십시오.</p>
   </div>
 
   <div class="wrap layout">
@@ -95,10 +100,12 @@
   const viewer = document.getElementById("viewer");
   const titleHtml = t => t.split("\n").map(line => `<span>${line}</span>`).join("\n");
 
+  const count = e => (e.images || e.cards || []).length;
+  const label = e => (e.tag || e.no + "편") + " · " + e.name;
   eps.innerHTML = CARDNEWS.map(e => `
     <li><button data-no="${e.no}">
-      <span class="n">${e.no}편</span><span class="t">${e.name}</span>
-      ${e.cards.length ? "" : '<span class="wip">제작 중</span>'}
+      <span class="n">${e.tag || e.no + "편"}</span><span class="t">${e.name}</span>
+      ${count(e) ? "" : '<span class="wip">제작 중</span>'}
     </button></li>`).join("");
 
   function show(no) {
@@ -106,9 +113,9 @@
     eps.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", Number(b.dataset.no) === ep.no));
     history.replaceState(null, "", "#" + ep.no);
 
-    if (!ep.cards.length) {
+    if (!count(ep)) {
       viewer.innerHTML = `
-        <div class="viewer-head"><h2>${ep.no}편 · ${ep.name}</h2></div>
+        <div class="viewer-head"><h2>${label(ep)}</h2></div>
         <div class="wip-panel">
           <p><b>${ep.name}</b>: ${ep.def}</p>
           <p class="muted">이 편의 카드는 지금 만들고 있어요. 먼저 <a href="dictionary.html#${encodeURIComponent(ep.term || ep.name.split("와 ")[0])}">경제용어 사전</a>에서 뜻을 확인해 보세요.</p>
@@ -116,11 +123,14 @@
       return;
     }
 
-    const n = ep.cards.length;
+    const n = count(ep);
     viewer.innerHTML = `
-      <div class="viewer-head"><h2>${ep.no}편 · ${ep.name}</h2><span class="muted small">${ep.def}</span></div>
-      <div class="track" id="track" tabindex="0" aria-label="카드 ${n}장, 좌우 화살표로 넘기기">
-        ${ep.cards.map((c, i) => `
+      <div class="viewer-head"><h2>${label(ep)}</h2><span class="muted small">${ep.def}</span></div>
+      <div class="track${ep.images ? " imgs" : ""}" id="track" tabindex="0" aria-label="카드 ${n}장, 좌우 화살표로 넘기기">
+        ${ep.images ? ep.images.map((c, i) => `
+          <article class="card img" aria-label="${i + 1}번째 카드">
+            <a href="${c.src}" target="_blank" rel="noopener" title="크게 보기"><img src="${c.src}" alt="${c.alt}" width="1080" height="1350" ${i > 1 ? 'loading="lazy"' : ""}></a>
+          </article>`).join("") : ep.cards.map((c, i) => `
           <article class="card" aria-label="${i + 1}번째 카드">
             <div class="step">${c.step}</div>
             <div class="page">${i + 1} / ${n}</div>
@@ -167,7 +177,7 @@
     const b = e.target.closest("[data-no]");
     if (b) show(Number(b.dataset.no));
   });
-  show(Number(location.hash.slice(1)) || 1);
+  show(Number(location.hash.slice(1)) || CARDNEWS[0].no);
 </script>
 </body>
 </html>
