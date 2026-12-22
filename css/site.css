@@ -89,7 +89,7 @@ section + section { border-top: 1px solid var(--line); }
 .dark { background: var(--ink); color: var(--paper); }
 .dark .muted, .dark .lead { color: #cfc6b5; }
 
-.page-top { padding: 72px 0 48px; }
+.page-top { padding-top: 72px; padding-bottom: 48px; }
 .page-top h1 { margin-bottom: 16px; }
 
 /* ---------- 버튼 ---------- */

@@ -12,9 +12,41 @@
     kbd { font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--white); border: 1px solid var(--line);
       border-bottom-width: 3px; border-radius: 7px; padding: 4px 7px; white-space: nowrap; }
 
+    /* ---------- 신문 지면 (홈과 같은 모양) ---------- */
+    :root { --serif: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", serif; }
+    body {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .16  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+    .news h1, .news h2 { font-family: var(--serif); font-weight: 900; letter-spacing: -0.035em; line-height: 1.28; }
+    .news h3, .news summary, .install b { font-family: var(--serif); font-weight: 900; letter-spacing: -0.03em; }
+    .news-kicker {
+      position: relative; display: flex; align-items: center; gap: 12px;
+      padding: 12px 0 0; margin-bottom: 28px; border-top: 1px solid var(--ink);
+      font-family: var(--serif); font-weight: 700; font-size: 14px; letter-spacing: .04em;
+    }
+    .news-kicker::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; border-top: 3px solid var(--ink); }
+    .news-kicker b { background: var(--ink); color: var(--paper); padding: 2px 9px; font-weight: 900; }
+    .news-kicker em { margin-left: auto; font-style: normal; font-weight: 900; color: var(--ink-2); opacity: .6; }
+
+    /* ---------- 첫 화면 = 체험 ---------- */
+    .hero-try { padding: 48px 0 80px; }
+    .hero-title h1 { font-size: clamp(38px, 5vw, 58px); margin-bottom: 14px; }
+    .hero-title .lead { font-size: 18px; margin: 0; }
+    .hero-steps h2 { font-size: clamp(22px, 2.4vw, 26px); margin-bottom: 18px; }
+    .hero-steps .hero-actions { margin-top: 22px; }
+
     /* ---------- 체험 ---------- */
-    .demo-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-    @media (max-width: 860px) { .demo-grid { grid-template-columns: minmax(0, 1fr); } }
+    .demo-grid {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px 48px; align-items: start;
+      grid-template-areas: "demo title" "demo steps"; grid-template-rows: auto 1fr;
+    }
+    .hero-title { grid-area: title; }
+    .hero-demo { grid-area: demo; }
+    .hero-steps { grid-area: steps; padding-top: 20px; border-top: 1px solid var(--line); }
+    @media (max-width: 860px) {
+      .demo-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "demo" "steps"; grid-template-rows: auto; }
+    }
+    .page { transition: min-height .25s ease; }
     .win { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(31,28,23,.12); overflow: visible; }
     .win-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper-2); border-radius: var(--radius) var(--radius) 0 0; flex-wrap: wrap; }
     .win-bar i { width: 11px; height: 11px; border-radius: 50%; background: #d9cfb8; display: inline-block; }
@@ -47,7 +79,9 @@
     .card .x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); font-size: 18px; cursor: pointer; }
     .card .x:hover { background: #efe6d2; }
     .card .quote { margin: 10px 14px 0; padding: 2px 0 2px 10px; border-left: 3px solid #e0b400; color: var(--ink-2); font-size: 13px; font-weight: 400; }
-    .card .thread { max-height: 320px; overflow-y: auto; padding: 0 14px; }
+    .card .a p.src { font-size: 12.5px; color: var(--ink-2); margin: 0 0 3px; display: flex; gap: 6px; align-items: baseline; }
+    .card .a p.src span { flex: none; min-width: 18px; height: 18px; border-radius: 5px; background: var(--paper-2); border: 1px solid var(--line); font-size: 11px; font-weight: 800; color: var(--ink); display: grid; place-items: center; }
+    .card .thread { max-height: 560px; overflow-y: auto; padding: 0 14px; }
     .card .q { margin: 12px 0 0 auto; width: fit-content; max-width: 88%; background: var(--order); color: var(--white); padding: 7px 12px; border-radius: 14px 14px 4px 14px; font-weight: 600; }
     .card .a { margin: 10px 0 4px; }
     .card .a h4 { margin: 10px 0 2px; font-size: 12.5px; font-weight: 800; color: var(--order); }
@@ -104,48 +138,46 @@
 </head>
 <body>
 <main>
-  <div class="wrap page-top">
-    <h1><span class="hl">S.M 도우미</span></h1>
-    <p class="lead">뉴스를 읽다가 막히는 경제 용어에 밑줄을 긋고 댓글로 물어보십시오. 도우미가 그 자리에서 출처와 함께 답합니다.</p>
-    <div class="hero-actions">
-      <a class="btn order" href="#try">직접 해 보기</a>
-      <a class="btn ghost" href="#install">설치 방법 보기</a>
-    </div>
-  </div>
-
-  <section class="band" id="try" style="padding-top:64px">
-    <div class="wrap demo-grid">
-      <div>
-        <div class="win">
-          <div class="win-bar">
-            <i></i><i></i><i></i>
-            <span class="addr">경제 기사를 읽는 중</span>
-            <button class="mode-btn" id="mode" aria-pressed="false">밑줄 모드 켜기</button>
-          </div>
-          <div class="page" id="page">
-            <div class="kicker">금리와 환율</div>
-            <h3>금리를 올리면 물가는 왜 잡힐까</h3>
-            <p><span class="t" data-t="기준금리">기준금리</span>가 오르면 돈을 빌리는 값이 비싸집니다. 금리가 높은 나라로 돈이 몰리면 그 나라 돈의 가치가 올라 <span class="t" data-t="환율">환율</span>이 내려가고, 수입품 값이 싸지면서 <span class="t" data-t="인플레이션">인플레이션</span>이 누그러질 수 있습니다. 반대로 금리를 내리면 소비와 투자가 살아나지만, 물가가 다시 오를 위험이 커집니다.</p>
-            <div class="toast" id="toast" hidden><span class="pen"></span>밑줄 모드<span class="long"> · 점선 친 용어를 누르거나 드래그하십시오</span></div>
-          </div>
+  <section class="band news hero-try" id="try">
+    <div class="wrap">
+      <div class="news-kicker"><b>1면</b><span>직접 해 보기</span><em>Selfish Market</em></div>
+      <div class="demo-grid">
+        <div class="hero-title">
+          <h1><span class="hl">S.M 도우미</span></h1>
+          <p class="lead">뉴스를 읽다가 막히는 경제 용어에 밑줄을 긋고 댓글로 물어보십시오. 도우미가 그 자리에서 출처와 함께 답합니다.</p>
         </div>
-        <p class="sample">체험용 예시 글과 미리 써 둔 답입니다. 실제 도우미는 질문마다 웹을 검색해 새로 답합니다.</p>
-      </div>
-      <div>
-        <div class="sec-head" style="margin-bottom:24px">
+        <div class="hero-demo">
+          <div class="win">
+            <div class="win-bar">
+              <i></i><i></i><i></i>
+              <span class="addr">경제 기사를 읽는 중</span>
+              <button class="mode-btn" id="mode" aria-pressed="false">밑줄 모드 켜기</button>
+            </div>
+            <div class="page" id="page">
+              <div class="kicker">금리와 환율</div>
+              <h3>금리를 올리면 물가는 왜 잡힐까</h3>
+              <p><span class="t" data-t="기준금리">기준금리</span>가 오르면 돈을 빌리는 값이 비싸집니다. 금리가 높은 나라로 돈이 몰리면 그 나라 돈의 가치가 올라 <span class="t" data-t="환율">환율</span>이 내려가고, 수입품 값이 싸지면서 <span class="t" data-t="인플레이션">인플레이션</span>이 누그러질 수 있습니다. 반대로 금리를 내리면 소비와 투자가 살아나지만, 물가가 다시 오를 위험이 커집니다.</p>
+              <div class="toast" id="toast" hidden><span class="pen"></span>밑줄 모드<span class="long"> · 점선 친 용어를 누르거나 드래그하십시오</span></div>
+            </div>
+          </div>
+          <p class="sample">체험용 예시 글과 미리 써 둔 답입니다. 실제 도우미는 질문마다 웹을 검색해 새로 답합니다. 점선 친 다른 용어도 눌러 보십시오.</p>
+        </div>
+        <div class="hero-steps">
           <h2>밑줄 긋고, 댓글로 묻기</h2>
+          <ol class="howto">
+            <li><span class="n">1</span><div><b>밑줄 모드를 켭니다</b><span><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>, 맥에서는 <kbd>Option</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>를 누릅니다. 체험 화면에서는 ‘밑줄 모드 켜기’를 누르십시오.</span></div></li>
+            <li><span class="n">2</span><div><b>궁금한 부분을 드래그합니다</b><span>형광펜 밑줄이 그어지고, 바로 아래에 작은 댓글 칸이 열립니다.</span></div></li>
+            <li><span class="n">3</span><div><b>댓글로 묻습니다</b><span>질문을 쓰거나 ‘기본 설명’, ‘왜 그럴까?’ 같은 버튼을 누르면 답이 달립니다. 같은 칸에서 이어서 더 물을 수 있습니다.</span></div></li>
+          </ol>
+          <div class="hero-actions"><a class="btn ghost" href="#install">설치 방법 보기</a></div>
         </div>
-        <ol class="howto">
-          <li><span class="n">1</span><div><b>밑줄 모드를 켭니다</b><span><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>, 맥에서는 <kbd>Option</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>를 누릅니다. 왼쪽 체험 화면에서는 ‘밑줄 모드 켜기’를 누르십시오.</span></div></li>
-          <li><span class="n">2</span><div><b>궁금한 부분을 드래그합니다</b><span>형광펜 밑줄이 그어지고, 바로 아래에 작은 댓글 칸이 열립니다.</span></div></li>
-          <li><span class="n">3</span><div><b>댓글로 묻습니다</b><span>질문을 쓰거나 ‘기본 설명’, ‘왜 그럴까?’ 같은 버튼을 누르면 답이 달립니다. 같은 칸에서 이어서 더 물을 수 있습니다.</span></div></li>
-        </ol>
       </div>
     </div>
   </section>
 
-  <section>
+  <section class="news">
     <div class="wrap">
+      <div class="news-kicker"><b>2면</b><span>답의 모양</span><em>Selfish Market</em></div>
       <div class="sec-head">
         <h2>답은 이 순서로 옵니다</h2>
         <p class="muted">질문 없이 ‘기본 설명’을 고르면, 경제용어 사전과 같은 흐름으로 짧게 정리합니다.</p>
@@ -171,8 +203,9 @@
     </div>
   </section>
 
-  <section class="band" id="install">
+  <section class="band news" id="install">
     <div class="wrap">
+      <div class="news-kicker"><b>3면</b><span>설치 방법</span><em>Selfish Market</em></div>
       <div class="sec-head">
         <h2>설치 방법</h2>
         <p class="muted">크롬(Chrome) 컴퓨터 버전에서 설치합니다. 휴대폰에서는 쓸 수 없습니다.</p>
@@ -222,8 +255,9 @@
     </div>
   </section>
 
-  <section>
+  <section class="news">
     <div class="wrap">
+      <div class="news-kicker"><b>4면</b><span>자주 묻는 질문</span><em>Selfish Market</em></div>
       <div class="sec-head"><h2>자주 묻는 질문</h2></div>
       <div class="read">
         <details>
@@ -258,19 +292,19 @@
   // ---------- 체험용 답 (S.M이 미리 써 둔 예시) ----------
   const ANSWERS = {
     "기준금리": {
-      "기본 설명": "## 정의\n**기준금리**는 한국은행 금융통화위원회가 정하는 정책 금리로, 은행들이 정하는 예금·대출 금리의 기준이 됩니다.\n## 원리\n기준금리 인상 → 예금·대출 금리 상승 → 소비·투자 감소 → 물가 상승 압력 완화\n돈을 빌리는 값이 오르면 가계와 기업이 지출을 줄이기 때문입니다.\n## 예시\n한국은행은 물가를 잡으려고 2021년 8월부터 2023년 1월까지 기준금리를 연 0.5%에서 3.5%로 올렸습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 금리 결정 소식을 날짜, 출처와 함께 보여 줍니다.",
+      "기본 설명": "## 정의\n**기준금리**는 한국은행 금융통화위원회가 정하는 정책 금리로, 은행들이 정하는 예금·대출 금리의 기준이 됩니다.\n## 원리\n기준금리 인상 → 예금·대출 금리 상승 → 소비·투자 감소 → 물가 상승 압력 완화\n돈을 빌리는 값이 오르면 가계와 기업이 지출을 줄이기 때문입니다.\n## 예시\n한국은행은 물가를 잡으려고 2021년 8월부터 2023년 1월까지 기준금리를 연 0.5%에서 3.5%로 올렸습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 금리 결정 소식을 날짜, 출처와 함께 보여 줍니다.\n## 출처\n[1] 한국은행, 한국은행 기준금리 추이",
       "왜 그럴까?": "금리는 돈을 빌리는 값입니다. 값이 오르면 덜 빌리고 덜 쓰게 됩니다.\n대출 금리 상승 → 이자 부담 증가 → 집·차·설비에 쓰는 돈 감소\n예금 금리가 오르면 돈을 쓰기보다 저축하려는 마음도 커집니다. 그래서 중앙은행은 물가가 너무 빨리 오를 때 기준금리를 올립니다.",
-      "실제 사례": "미국 연방준비제도는 2022년 3월부터 2023년 7월까지 기준금리를 0~0.25%에서 5.25~5.5%로 올렸습니다. 40여 년 만에 가장 빠르게 오르던 물가를 잡기 위해서였습니다."
+      "실제 사례": "미국 연방준비제도는 2022년 3월부터 2023년 7월까지 기준금리를 0~0.25%에서 5.25~5.5%로 올렸습니다. 40여 년 만에 가장 빠르게 오르던 물가를 잡기 위해서였습니다.\n## 출처\n[1] 미국 연방준비제도(Fed), 기준금리 결정 발표문"
     },
     "환율": {
-      "기본 설명": "## 정의\n**환율**은 두 나라 돈을 바꾸는 비율입니다. 원·달러 환율이 1,300원이면 1달러를 사는 데 1,300원이 듭니다.\n## 원리\n환율 상승(원화 가치 하락) → 수입품의 원화 가격 상승 → 생산비 증가 → 소비자 물가 상승\n대신 수출 기업은 같은 물건을 외국에 더 싸게 팔 수 있어 유리해집니다.\n## 예시\n1997년 외환위기 때 원·달러 환율은 800원대에서 한때 1,900원대까지 치솟았습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 환율 소식을 날짜, 출처와 함께 보여 줍니다.",
+      "기본 설명": "## 정의\n**환율**은 두 나라 돈을 바꾸는 비율입니다. 원·달러 환율이 1,300원이면 1달러를 사는 데 1,300원이 듭니다.\n## 원리\n환율 상승(원화 가치 하락) → 수입품의 원화 가격 상승 → 생산비 증가 → 소비자 물가 상승\n대신 수출 기업은 같은 물건을 외국에 더 싸게 팔 수 있어 유리해집니다.\n## 예시\n1997년 외환위기 때 원·달러 환율은 800원대에서 한때 1,900원대까지 치솟았습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 환율 소식을 날짜, 출처와 함께 보여 줍니다.\n## 출처\n[1] 한국은행 경제통계시스템(ECOS), 원/달러 환율",
       "왜 그럴까?": "환율도 시장에서 수요와 공급으로 정해집니다.\n달러를 사려는 사람 증가 → 달러 값 상승 → 원·달러 환율 상승\n외국인 투자자가 한국 주식을 팔고 떠나거나, 미국 금리가 크게 올라 달러로 돈이 몰리면 달러를 찾는 사람이 늘어 환율이 오릅니다.",
-      "실제 사례": "2022년 9월 원·달러 환율은 2009년 이후 13년 만에 1,400원을 넘었습니다. 미국이 기준금리를 빠르게 올리면서 달러 가치가 크게 오른 때였습니다."
+      "실제 사례": "2022년 9월 원·달러 환율은 2009년 이후 13년 만에 1,400원을 넘었습니다. 미국이 기준금리를 빠르게 올리면서 달러 가치가 크게 오른 때였습니다.\n## 출처\n[1] 한국은행 경제통계시스템(ECOS), 원/달러 환율"
     },
     "인플레이션": {
-      "기본 설명": "## 정의\n**인플레이션**은 물가가 전반적으로 계속 오르는 현상입니다. 같은 돈으로 살 수 있는 물건이 줄어듭니다.\n## 원리\n원자재 값 상승이나 수요 증가 → 기업의 가격 인상 → 물가 상승 → 돈의 구매력 하락\n## 예시\n2022년 한국의 소비자물가 상승률은 5.1%로, 외환위기 때인 1998년(7.5%) 이후 24년 만에 가장 높았습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 물가 소식을 날짜, 출처와 함께 보여 줍니다.",
+      "기본 설명": "## 정의\n**인플레이션**은 물가가 전반적으로 계속 오르는 현상입니다. 같은 돈으로 살 수 있는 물건이 줄어듭니다.\n## 원리\n원자재 값 상승이나 수요 증가 → 기업의 가격 인상 → 물가 상승 → 돈의 구매력 하락\n## 예시\n2022년 한국의 소비자물가 상승률은 5.1%로, 외환위기 때인 1998년(7.5%) 이후 24년 만에 가장 높았습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 물가 소식을 날짜, 출처와 함께 보여 줍니다.\n## 출처\n[1] 통계청, 2022년 12월 및 연간 소비자물가동향",
       "왜 그럴까?": "물가가 오르는 길은 크게 두 가지입니다.\n사려는 사람 증가 → 물건 부족 → 가격 상승\n원유·곡물 값 상승 → 만드는 비용 증가 → 가격 상승\n2022년에는 코로나19 뒤 살아난 수요와, 러시아의 우크라이나 침공으로 치솟은 에너지·곡물 값이 겹쳤습니다.",
-      "실제 사례": "짐바브웨는 2000년대 후반 돈을 마구 찍어 내면서 물가가 걷잡을 수 없이 올랐습니다. 2009년 초에는 100조 짐바브웨 달러 지폐까지 발행했고, 결국 자국 화폐 사용을 멈췄습니다."
+      "실제 사례": "짐바브웨는 2000년대 후반 돈을 마구 찍어 내면서 물가가 걷잡을 수 없이 올랐습니다. 2009년 초에는 100조 짐바브웨 달러 지폐까지 발행했고, 결국 자국 화폐 사용을 멈췄습니다.\n## 출처\n[1] 짐바브웨 중앙은행(Reserve Bank of Zimbabwe)"
     }
   };
   const CHIPS = ["기본 설명", "왜 그럴까?", "실제 사례"];
@@ -287,6 +321,8 @@
     const t = line.trim();
     if (!t) return "";
     if (t.startsWith("## ")) return `<h4>${esc(t.slice(3))}</h4>`;
+    const src = t.match(/^\[(\d+)\]\s*(.+)$/);
+    if (src) return `<p class="src"><span>${src[1]}</span>${esc(src[2])}</p>`;
     const html = esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     return t.includes("→") && t.length < 140 ? `<p class="flow">${html}</p>` : `<p>${html}</p>`;
   }).join("");
@@ -300,14 +336,20 @@
     if (!v) closeCard();
   }
 
+  // 댓글 칸이 체험 창 밖으로 넘치지 않게, 창 높이를 댓글 칸 아래까지 늘립니다
+  function fit() {
+    page.style.minHeight = card ? (card.offsetTop + card.offsetHeight + 64) + "px" : "";
+  }
+
   function closeCard() {
     clearInterval(timer);
     if (card) card.remove();
     card = null;
+    fit();
     page.querySelectorAll(".t.marked").forEach((t) => t.classList.remove("marked"));
   }
 
-  function openCard(term) {
+  function openCard(term, auto) {
     closeCard();
     const span = page.querySelector(`.t[data-t="${term}"]`);
     span.classList.add("marked");
@@ -326,6 +368,7 @@
       <div class="chips">${CHIPS.map((c) => `<button class="chip">${c}</button>`).join("")}</div>
       <form class="ask"><input aria-label="질문" placeholder="궁금한 점을 적어 주십시오…"><button class="send" aria-label="보내기">↑</button></form>`;
     page.appendChild(card);
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(card);
     card.querySelector(".x").addEventListener("click", closeCard);
     card.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => ask(term, b.textContent, ANSWERS[term][b.textContent])));
     card.querySelector(".ask").addEventListener("submit", (e) => {
@@ -336,8 +379,9 @@
       if (!q) ask(term, "기본 설명", ANSWERS[term]["기본 설명"]);
       else ask(term, q, FREE);
     });
+    fit();
     const box = card.getBoundingClientRect();
-    if (box.bottom > innerHeight) card.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+    if (!auto && box.bottom > innerHeight) card.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
   }
 
   // 답을 조금씩 써 내려가며 보여 줍니다
@@ -356,11 +400,29 @@
     const step = () => {
       i = Math.min(text.length, i + 4);
       a.innerHTML = render(text.slice(0, i));
-      thread.scrollTop = thread.scrollHeight;
+      thread.scrollTop = q.offsetTop - thread.offsetTop - 6;
+      fit();
       if (i >= text.length) { clearInterval(timer); if (card) card.querySelector(".send").disabled = false; }
     };
     step();
     if (i < text.length) timer = setInterval(step, 16);
+  }
+
+  // 처음 화면에 보이면 '기준금리'에 밑줄을 긋고 기본 설명을 한 번 보여 줍니다
+  let touched = false;
+  ["pointerdown", "keydown"].forEach((ev) => page.parentElement.addEventListener(ev, () => (touched = true), { once: true }));
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => {
+        if (touched) return;
+        setMode(true);
+        openCard("기준금리", true);
+        setTimeout(() => { if (!touched && card) ask("기준금리", "기본 설명", ANSWERS["기준금리"]["기본 설명"]); }, still ? 0 : 700);
+      }, still ? 0 : 900);
+    }, { threshold: 0.4 });
+    io.observe(page);
   }
 
   modeBtn.addEventListener("click", () => setMode(!on));
