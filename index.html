@@ -249,24 +249,43 @@
         <p class="muted">두 공범이 따로 잡혀 조사를 받아요. 서로 말을 맞출 수 없습니다. 상대가 어떻게 할지 골라 보고, 나에게 무엇이 유리한지 확인해 보세요.</p>
       </div>
       <div class="pd" data-reveal>
-        <div class="pd-pick" role="radiogroup" aria-label="상대 공범의 선택">
-          <span class="small muted">상대가 만약</span>
-          <button class="pick" role="radio" aria-checked="true" data-other="silent">입을 다문다면</button>
-          <button class="pick" role="radio" aria-checked="false" data-other="confess">자백한다면</button>
-        </div>
-        <div class="pd-grid" data-pd>
-          <div class="pd-cell" data-me="silent">
-            <div class="small muted">내가 입을 다물면</div>
-            <b data-out></b>
+        <p class="pd-step"><b>1</b> 상대가 어떻게 할지 골라 보세요. 그다음 내 선택에 따라 어떻게 되는지 이어서 보여 줍니다.</p>
+        <div class="pd-tree" data-pd>
+          <div class="t-root"><span>상대 공범은</span></div>
+          <div class="t-branch" data-branch="silent">
+            <button class="t-pick" data-other="silent" aria-pressed="false">입을 다문다</button>
+            <div class="t-leaves">
+            <div class="t-leaf" data-me="silent">
+              <p class="t-me">내가 <b>입을 다물면</b></p>
+              <div class="t-scene"><span class="fig me light"><i class="body"></i><i class="bars"></i><em>나</em></span><span class="fig ot light"><i class="body"></i><i class="bars"></i><em>상대</em></span></div>
+              <p class="t-out">둘 다 가벼운 벌</p>
+            </div>
+            <div class="t-leaf" data-me="confess">
+              <p class="t-me">내가 <b>자백하면</b></p>
+              <div class="t-scene"><span class="fig me free"><i class="body"></i><i class="bars"></i><em>나</em></span><span class="fig ot heavy"><i class="body"></i><i class="bars"></i><em>상대</em></span></div>
+              <p class="t-out">나는 풀려나고, 상대는 무거운 벌</p>
+            </div>
+            </div>
           </div>
-          <div class="pd-cell" data-me="confess">
-            <div class="small muted">내가 자백하면</div>
-            <b data-out></b>
+          <div class="t-branch" data-branch="confess">
+            <button class="t-pick" data-other="confess" aria-pressed="false">자백한다</button>
+            <div class="t-leaves">
+            <div class="t-leaf" data-me="silent">
+              <p class="t-me">내가 <b>입을 다물면</b></p>
+              <div class="t-scene"><span class="fig me heavy"><i class="body"></i><i class="bars"></i><em>나</em></span><span class="fig ot free"><i class="body"></i><i class="bars"></i><em>상대</em></span></div>
+              <p class="t-out">나만 무거운 벌</p>
+            </div>
+            <div class="t-leaf" data-me="confess">
+              <p class="t-me">내가 <b>자백하면</b></p>
+              <div class="t-scene"><span class="fig me mid"><i class="body"></i><i class="bars"></i><em>나</em></span><span class="fig ot mid"><i class="body"></i><i class="bars"></i><em>상대</em></span></div>
+              <p class="t-out">둘 다 꽤 무거운 벌</p>
+            </div>
+            </div>
           </div>
         </div>
-        <p class="pd-msg" data-pd-msg></p>
+        <p class="pd-msg" data-pd-msg aria-live="polite"></p>
       </div>
-      <div class="box pd-end">
+      <div class="box pd-end" data-pd-end>
         <p><strong>상대가 무엇을 하든 나는 자백하는 쪽이 유리해요.</strong> 그래서 둘 다 자백하고, 둘 다 입을 다물었을 때보다 무거운 벌을 받습니다. 각자는 합리적으로 골랐는데, 함께 보면 손해예요. 서로 믿고 협력할 수 없기 때문에 생기는 문제입니다.</p>
         <p class="small muted" style="margin:0">출처: 『벌거벗은 경제학』 2장. 이 구조는 목초지, 가격 담합, 군비 경쟁처럼 경제 곳곳에 숨어 있어요.</p>
       </div>

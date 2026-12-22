@@ -349,31 +349,77 @@
 
 // 죄수의 딜레마: 상대의 선택에 따라 내 결과를 보여 준다 (『벌거벗은 경제학』 2장의 설명 그대로, 형량은 말로만)
 (function dilemma() {
-  const box = document.querySelector("[data-pd]");
-  if (!box) return;
-  const OUT = {
-    silent:  { silent: ["둘 다 가벼운 벌", 2], confess: ["나만 무거운 벌", 0] },
-    confess: { silent: ["나는 풀려남", 3], confess: ["둘 다 꽤 무거운 벌", 1] },
-  };
-  // OUT[나][상대] = [결과, 나에게 좋은 정도]
+  // 갈림길 그림: 상대의 선택 → 나의 선택 → 결과. 두 갈래를 다 보면 결론(.pd-end)이 나온다.
+  const tree = document.querySelector("[data-pd]");
+  if (!tree) return;
+  const pd = tree.closest(".pd"), msg = pd.querySelector("[data-pd-msg]");
+  const end = document.querySelector("[data-pd-end]");
+  const BETTER = { silent: "confess", confess: "confess" };   // 상대가 무엇을 하든 자백이 유리
   const MSG = {
-    silent: "상대가 입을 다문다면, 나는 자백해서 풀려나는 편이 유리해요.",
-    confess: "상대가 자백한다면, 나도 자백해야 혼자 무거운 벌을 받지 않아요.",
+    silent: "상대가 입을 다문다면, 나는 자백하는 쪽이 유리합니다. 나 혼자 풀려나니까요.",
+    confess: "상대가 자백한다면, 나도 자백해야 나 혼자 무거운 벌을 받지 않습니다.",
   };
-  function show(other) {
-    box.querySelectorAll(".pd-cell").forEach(cell => {
-      const [text] = OUT[cell.dataset.me][other];
-      cell.querySelector("[data-out]").textContent = text;
-      const better = OUT[cell.dataset.me][other][1] > OUT[cell.dataset.me === "silent" ? "confess" : "silent"][other][1];
-      cell.classList.toggle("better", better);
-    });
-    document.querySelector("[data-pd-msg]").textContent = MSG[other];
+  const seen = new Set();
+  if (end) end.hidden = true;
+  msg.textContent = "상대의 선택 두 가지를 모두 눌러 보세요.";
+
+  // 선: 상자 사이를 잇는 곡선을 SVG로 그린다 (화면 크기가 바뀌면 다시 그림)
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "t-lines"); svg.setAttribute("aria-hidden", "true");
+  tree.prepend(svg);
+  const root = tree.querySelector(".t-root > span");
+  const links = [];
+  tree.querySelectorAll(".t-branch").forEach(br => {
+    const pick = br.querySelector(".t-pick");
+    links.push({ from: root, to: pick, branch: br.dataset.branch });
+    br.querySelectorAll(".t-leaf").forEach(leaf => links.push({ from: pick, to: leaf, branch: br.dataset.branch, me: leaf.dataset.me }));
+  });
+  links.forEach(l => { l.path = document.createElementNS(NS, "path"); l.path.setAttribute("pathLength", "1"); svg.append(l.path); });
+  function layout() {
+    const box = tree.getBoundingClientRect();
+    svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+    for (const l of links) {
+      const a = l.from.getBoundingClientRect(), b = l.to.getBoundingClientRect();
+      const side = b.left > a.right - 4;   // 오른쪽으로 이어지면 옆에서, 아니면 아래로
+      const x1 = side ? a.right : a.left + a.width / 2, y1 = side ? a.top + a.height / 2 : a.bottom;
+      const x2 = side ? b.left : b.left + b.width / 2, y2 = side ? b.top + b.height / 2 : b.top;
+      const X1 = x1 - box.left, Y1 = y1 - box.top, X2 = x2 - box.left, Y2 = y2 - box.top;
+      // 옆으로 이어지면 부드러운 곡선, 아래로 이어지면(좁은 화면) 왼쪽에서 내려와 꺾이는 선
+      const ex = a.left + 18 - box.left, ey = b.top + b.height / 2 - box.top, bx = b.left - box.left;
+      l.path.setAttribute("d", side
+        ? `M${X1},${Y1} C${(X1 + X2) / 2},${Y1} ${(X1 + X2) / 2},${Y2} ${X2},${Y2}`
+        : `M${ex},${Y1} V${ey - 10} Q${ex},${ey} ${ex + 10},${ey} H${bx}`);
+    }
   }
-  document.querySelectorAll("[data-other]").forEach(btn => btn.addEventListener("click", () => {
-    document.querySelectorAll("[data-other]").forEach(b => b.setAttribute("aria-checked", b === btn));
-    show(btn.dataset.other);
-  }));
-  show("silent");
+  addEventListener("resize", layout);
+  if (document.fonts) document.fonts.ready.then(layout);
+  layout();
+
+  function choose(other) {
+    seen.add(other);
+    tree.dataset.other = other;
+    tree.querySelectorAll(".t-branch").forEach(br => {
+      const on = br.dataset.branch === other;
+      br.classList.toggle("on", on);
+      br.classList.toggle("seen", seen.has(br.dataset.branch));
+      br.querySelector(".t-pick").setAttribute("aria-pressed", on);
+      br.querySelectorAll(".t-leaf").forEach(leaf => leaf.classList.toggle("better", leaf.dataset.me === BETTER[br.dataset.branch]));
+    });
+    for (const l of links) {
+      l.path.classList.toggle("on", l.branch === other && (!l.me || l.me === BETTER[other]));
+      l.path.classList.toggle("soft", l.branch === other && l.me && l.me !== BETTER[other]);
+    }
+    let text = MSG[other];
+    if (seen.size === 2) {
+      text += " 어느 쪽이든 자백이 유리하니, 결국 둘 다 자백합니다.";
+      tree.classList.add("done");
+      if (end) end.hidden = false;
+    }
+    msg.textContent = text;
+    layout();
+  }
+  tree.querySelectorAll("[data-other]").forEach(btn => btn.addEventListener("click", () => choose(btn.dataset.other)));
 })();
 
 /* ---------- 인트로 아래: 화면에 들어오면 떠오르기 ----------

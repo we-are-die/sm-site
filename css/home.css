@@ -474,18 +474,105 @@ body {
 .k-other::before { background: #cbbfa6; }
 @media (max-width: 700px) { .sheep { width: 34px; margin: -13px 0 0 -17px; } .field { min-height: 190px; } }
 
-/* 죄수의 딜레마 */
-.pd { max-width: 720px; }
-.pd-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
-.pick { font: inherit; font-weight: 700; background: var(--white); border: 2px solid var(--line); border-radius: 999px; padding: 8px 18px; cursor: pointer; }
-.pick[aria-checked="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pd-cell { background: var(--white); border: 2px solid var(--line); border-radius: 16px; padding: 18px 20px; transition: border-color .3s; }
-.pd-cell b { font-size: 20px; display: block; margin-top: 4px; }
-.pd-cell.better { border-color: var(--ink); }
-.pd-cell.better::after { content: "이쪽이 나에게 유리"; display: block; margin-top: 8px; font-size: 14px; font-weight: 700; }
-.pd-msg { margin: 16px 0 28px; color: var(--ink-2); }
-.pd-end { max-width: 720px; }
+/* 죄수의 딜레마: 갈림길 그림 (js/home.js의 dilemma) */
+.pd { max-width: none; }
+.pd-step { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font-weight: 700; }
+.pd-step b { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 14px; flex: none; }
+.pd-tree {
+  position: relative; display: grid; grid-template-columns: 110px 150px minmax(0, 1fr); grid-template-rows: repeat(4, auto);
+  gap: 14px 48px; align-items: center;
+  background: var(--white); border: 1px solid rgba(31, 28, 23, .16); border-radius: 6px; padding: 28px;
+}
+.t-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.t-lines path { fill: none; stroke: rgba(31, 28, 23, .2); stroke-width: 2; stroke-dasharray: 5 5; }
+.t-lines path.soft { stroke: rgba(31, 28, 23, .5); }
+.t-lines path.on { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: t-draw .7s ease forwards; }
+@keyframes t-draw { to { stroke-dashoffset: 0; } }
+.t-root { grid-column: 1; grid-row: 1 / 5; position: relative; }
+.t-root span { display: grid; place-items: center; text-align: center; font-family: var(--serif); font-weight: 900; font-size: 15px; background: var(--paper-2); border-radius: 10px; padding: 14px 8px; }
+.t-branch, .t-leaves { display: contents; }
+.t-pick {
+  grid-column: 2; position: relative; z-index: 1; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer;
+  background: var(--white); border: 2px solid var(--ink); border-radius: 999px; padding: 10px 14px;
+}
+.t-branch[data-branch="silent"] > .t-pick { grid-row: 1 / 3; }
+.t-branch[data-branch="confess"] > .t-pick { grid-row: 3 / 5; }
+.t-pick::before { content: "상대가"; display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.2; }
+.t-pick:hover { background: var(--paper-2); }
+.t-pick[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.t-pick[aria-pressed="true"]::before { color: #cfc6b5; }
+.t-leaf { grid-column: 3; display: grid; grid-template-columns: 112px auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.t-branch[data-branch="silent"] .t-leaf:first-child { grid-row: 1; }
+.t-branch[data-branch="silent"] .t-leaf:last-child { grid-row: 2; }
+.t-branch[data-branch="confess"] .t-leaf:first-child { grid-row: 3; margin-top: 10px; }
+.t-branch[data-branch="confess"] .t-leaf:last-child { grid-row: 4; }
+.t-leaf .t-me, .t-leaf .t-out { margin: 0; }
+
+/* 결과 칸: 고르기 전엔 흐릿하게, 고른 갈래는 또렷하게 */
+.t-leaf {
+  position: relative; z-index: 1; background: var(--paper); border: 2px solid transparent; border-radius: 12px; padding: 12px 14px 12px;
+  transition: opacity .4s ease, filter .4s ease, border-color .3s, transform .4s ease;
+  opacity: .35; filter: grayscale(1) blur(1.5px);
+}
+.t-branch.seen .t-leaf { opacity: .55; filter: grayscale(.6); }
+.t-branch.on .t-leaf { opacity: 1; filter: none; }
+.t-branch.on .t-leaf:nth-child(2) { transition-delay: .15s; }
+.t-branch.on .t-leaf.better { border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(31, 28, 23, .5); }
+.t-branch.on .t-leaf.better::after {
+  content: "나에게 유리"; position: absolute; top: -11px; right: 12px; background: var(--mark); border: 1.5px solid var(--ink);
+  font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px;
+}
+.t-me { font-size: 15px; color: var(--ink-2); line-height: 1.35; }
+.t-me b { color: var(--ink); }
+.t-out { font-weight: 800; font-size: 16px; line-height: 1.4; }
+/* 두 갈래를 다 보면: 실제로 벌어지는 일과 둘에게 가장 좋은 일을 표시 */
+.pd-tree.done [data-branch="confess"] .t-leaf[data-me="confess"] { opacity: 1; filter: none; outline: 3px solid var(--collapse); outline-offset: 3px; }
+.pd-tree.done [data-branch="confess"] .t-leaf[data-me="confess"]::before { content: "결국 이렇게 됩니다"; position: absolute; bottom: -12px; left: 12px; background: var(--collapse); color: #fff; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+.pd-tree.done [data-branch="silent"] .t-leaf[data-me="silent"] { opacity: 1; filter: none; outline: 3px dashed var(--order); outline-offset: 3px; }
+.pd-tree.done [data-branch="silent"] .t-leaf[data-me="silent"]::before { content: "둘에게 가장 좋은 결과"; position: absolute; bottom: -12px; left: 12px; background: var(--order); color: #fff; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+
+/* 사람 그림 + 감옥 창살: free 풀려남 · light 가벼운 벌 · mid 꽤 무거운 벌 · heavy 무거운 벌 */
+.t-scene { display: flex; gap: 10px; }
+.fig { position: relative; width: 52px; height: 62px; border-radius: 8px; background: #efe6d2; overflow: hidden; --c: #9b917f; }
+.fig.me { --c: #d9a91c; }
+.fig .body {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 30%, var(--c) 0 9px, transparent 10px),
+    radial-gradient(ellipse 17px 15px at 50% 92%, var(--c) 98%, transparent 100%);
+}
+.fig em { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-style: normal; font-size: 11px; font-weight: 800; color: var(--ink); z-index: 2; text-shadow: 0 0 3px #efe6d2, 0 0 3px #efe6d2; }
+.fig .bars { position: absolute; inset: 0; z-index: 1; border-top: 4px solid #3b362e; border-bottom: 4px solid #3b362e; background: repeating-linear-gradient(90deg, transparent 0 var(--gap), #3b362e var(--gap) calc(var(--gap) + var(--w))); }
+.fig.light .bars { --gap: 14px; --w: 2px; opacity: .55; }
+.fig.mid .bars { --gap: 9px; --w: 3px; opacity: .8; }
+.fig.heavy { background: #d7ccb4; }
+.fig.heavy .bars { --gap: 6px; --w: 3.5px; }
+.fig.free { background: color-mix(in srgb, var(--order-soft) 80%, #fff); }
+.fig.free .bars { display: none; }
+.fig.free::after { content: "자유"; position: absolute; top: 3px; right: 3px; font-size: 10px; font-weight: 800; color: var(--order); }
+
+.pd-msg { margin: 18px 0 28px; font-weight: 700; min-height: 1.75em; }
+.pd-end { max-width: 760px; }
+.pd-end:not([hidden]) { animation: pd-end-in .6s ease; }
+@keyframes pd-end-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* 좁은 화면: 위에서 아래로, 왼쪽 선을 따라 갈라진다 */
+@media (max-width: 860px) {
+  .pd-tree { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; padding: 18px 16px; }
+  .t-root { grid-row: 1; justify-self: start; }
+  .t-branch[data-branch] > .t-pick { grid-column: 1; justify-self: start; margin-left: 26px; }
+  .t-branch[data-branch="silent"] > .t-pick { grid-row: 2; }
+  .t-branch[data-branch="silent"] .t-leaf:first-child { grid-row: 3; }
+  .t-branch[data-branch="silent"] .t-leaf:last-child { grid-row: 4; }
+  .t-branch[data-branch="confess"] > .t-pick { grid-row: 5; margin-top: 6px; }
+  .t-branch[data-branch="confess"] .t-leaf:first-child { grid-row: 6; margin-top: 0; }
+  .t-branch[data-branch="confess"] .t-leaf:last-child { grid-row: 7; }
+  .t-leaf { grid-column: 1; margin-left: 54px; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 12px; }
+  .t-leaf .t-me { grid-column: 1 / -1; font-size: 14px; }
+  .t-leaf .t-out { font-size: 14px; }
+  .fig { width: 40px; height: 50px; }
+  .t-scene { gap: 6px; }
+}
 
 /* 탐구질문 */
 .clues { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 48px; max-width: 900px; }
