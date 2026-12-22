@@ -424,7 +424,7 @@
 
 /* ---------- 인트로 아래: 화면에 들어오면 떠오르기 ----------
    [data-reveal]이 화면에 들어오면 .in을 붙인다(css/home.css). JS가 없거나 움직임 줄이기면 처음부터 다 보인다.
-   [data-count] 안의 b[data-to]는 숫자가 data-from(없으면 0)에서 data-to까지 바뀐다. */
+   [data-count] 안의 b[data-to]는 숫자가 0에서 data-to까지 올라간다(data-delay ms 뒤에 시작). */
 (function reveal() {
   const items = document.querySelectorAll("[data-reveal]");
   if (!items.length || !("IntersectionObserver" in window)) return;
@@ -433,10 +433,10 @@
 
   const fmt = n => Math.round(n).toLocaleString("ko-KR");
   const counters = [...document.querySelectorAll("[data-count] b[data-to]")];
-  counters.forEach(b => { b.textContent = fmt(+(b.dataset.from || 0)); });
+  counters.forEach(b => { b.textContent = "0"; });
 
   function count(b, delay, ms) {
-    const from = +(b.dataset.from || 0), to = +b.dataset.to;
+    const from = 0, to = +b.dataset.to;
     const t0 = performance.now() + delay;
     const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     (function tick(now) {
@@ -453,7 +453,7 @@
       io.unobserve(e.target);
       // 막대(css)와 같은 때에 숫자도 바뀐다
       e.target.querySelectorAll("[data-count] b[data-to]").forEach(b =>
-        b.dataset.from ? count(b, 1100, 1600) : count(b, 350, 1400));
+        count(b, +(b.dataset.delay || 350), 1400));
     }
   }, { rootMargin: "0px 0px -12% 0px", threshold: 0.15 });
   items.forEach(el => io.observe(el));
