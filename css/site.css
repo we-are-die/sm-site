@@ -155,3 +155,56 @@ th { background: var(--paper-2); font-weight: 700; }
 .quote { border-left: 4px solid var(--mark); padding: 4px 0 4px 18px; margin: 20px 0; font-weight: 600; }
 .note { font-size: 15px; color: var(--ink-2); background: var(--paper-2); border-radius: 12px; padding: 12px 16px; }
 .pending { border: 2px dashed var(--line); border-radius: var(--radius); padding: 20px; color: var(--ink-2); }
+
+/* ---------- 마스코트 (웃는 동전, js/mascot.js) ---------- */
+.mascot { position: fixed; right: 20px; bottom: 16px; z-index: 15; } /* 머리 메뉴(20)보다 아래 */
+.m-btn {
+  display: block; width: 78px; padding: 0; border: 0; background: none; cursor: pointer;
+  animation: m-float 3.2s ease-in-out infinite; -webkit-tap-highlight-color: transparent;
+}
+.m-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 50%; }
+.m-btn svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 10px rgb(31 28 23 / .16)); }
+
+.m-edge { fill: #c99a14; stroke: var(--ink); stroke-width: 2.4; }
+.m-face-bg { fill: var(--mark); stroke: var(--ink); stroke-width: 2.4; }
+.m-ring { fill: none; stroke: #c99a14; stroke-width: 2; stroke-dasharray: 2 3.2; }
+.m-shine { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; opacity: .8; }
+.m-eyes { fill: var(--ink); transform-box: fill-box; transform-origin: 50% 50%; animation: m-blink 4.5s infinite; }
+.m-mouth { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.m-cheek { fill: #f08a8a; opacity: .55; }
+.m-arm path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.m-arm { transform-box: fill-box; }
+.m-arm-l { transform-origin: 100% 0; animation: m-wave-l 3.2s ease-in-out infinite; }
+.m-arm-r { transform-origin: 0 100%; animation: m-wave-r 3.2s ease-in-out infinite; }
+.m-coin { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* 누르면: 동전 던지듯 위로 튀며 한 바퀴 뒤집힘 */
+.mascot.flip .m-btn { animation: m-hop .8s cubic-bezier(.3, .7, .4, 1); }
+.mascot.flip .m-coin { animation: m-flip .8s ease-in-out; }
+.mascot.flip .m-arm { opacity: 0; transition: opacity .1s; }
+
+@keyframes m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes m-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-34px); } 75% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+@keyframes m-flip { 0% { transform: scaleX(1); } 25% { transform: scaleX(0.06); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(0.06); } 100% { transform: scaleX(1); } }
+@keyframes m-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes m-wave-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-8deg); } }
+@keyframes m-wave-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(10deg); } }
+
+/* 말풍선: 신문 지면처럼 흰 종이 + 검은 선 */
+.m-bubble {
+  position: absolute; right: 50px; bottom: 82px; width: max-content; max-width: min(270px, calc(100vw - 100px));
+  background: var(--white); color: var(--ink); border: 2px solid var(--ink);
+  border-radius: 16px 16px 4px 16px; padding: 12px 15px; font-size: 15px; line-height: 1.6; font-weight: 500;
+  box-shadow: 4px 4px 0 rgb(31 28 23 / .14); cursor: pointer; transform-origin: 100% 100%;
+}
+.m-bubble.show { animation: m-pop .28s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes m-pop { from { opacity: 0; transform: scale(.85) translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 600px) {
+  .mascot { right: 10px; bottom: 10px; }
+  .m-btn { width: 60px; }
+  .m-bubble { right: 44px; bottom: 72px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-btn, .m-eyes, .m-arm, .mascot.flip .m-btn, .mascot.flip .m-coin, .m-bubble.show { animation: none; }
+}

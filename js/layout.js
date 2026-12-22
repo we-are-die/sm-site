@@ -33,6 +33,11 @@ const PARENT = {};
       </div>
     </footer>`);
 
+  // 오른쪽 아래 마스코트 (js/mascot.js)
+  const mascot = document.createElement("script");
+  mascot.src = "js/mascot.js";
+  document.body.appendChild(mascot);
+
   const btn = document.querySelector(".menu-btn");
   const nav = document.getElementById("menu");
   btn.addEventListener("click", () => {
