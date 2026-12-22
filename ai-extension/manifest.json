@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "S.M 도우미",
+  "short_name": "S.M AI",
+  "version": "1.0.0",
+  "description": "단축키로 밑줄 모드를 켜고 궁금한 부분에 밑줄을 그으면, 댓글 칸에 남긴 질문에 경제 도우미가 출처와 함께 답합니다.",
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "host_permissions": ["https://api.anthropic.com/*"],
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "action": { "default_title": "S.M 도우미 설정" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "commands": {
+    "explain-selection": {
+      "suggested_key": { "default": "Alt+Shift+E", "mac": "Alt+Shift+E" },
+      "description": "밑줄 모드 켜기/끄기 (골라 둔 글자가 있으면 바로 댓글 칸 열기)"
+    }
+  }
+}

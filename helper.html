@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 도우미 · S.M</title>
+  <meta name="claude:search" content="웹페이지의 경제 용어에 밑줄을 긋고 댓글 칸에 물으면 답해 주는 크롬 확장 프로그램 'S.M 도우미'의 소개와 설치 안내 페이지입니다. 예시 글에서 밑줄 모드와 댓글 답변을 직접 체험하고, 설치 순서와 자주 묻는 질문을 볼 수 있습니다. 크림색 바탕에 노란 형광펜과 초록 말풍선을 쓴 안내서 모양입니다.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="css/site.css">
+  <style>
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    kbd { font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--white); border: 1px solid var(--line);
+      border-bottom-width: 3px; border-radius: 7px; padding: 4px 7px; white-space: nowrap; }
+
+    /* ---------- 체험 ---------- */
+    .demo-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    @media (max-width: 860px) { .demo-grid { grid-template-columns: minmax(0, 1fr); } }
+    .win { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(31,28,23,.12); overflow: visible; }
+    .win-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper-2); border-radius: var(--radius) var(--radius) 0 0; flex-wrap: wrap; }
+    .win-bar i { width: 11px; height: 11px; border-radius: 50%; background: #d9cfb8; display: inline-block; }
+    .win-bar .addr { flex: 1; min-width: 120px; background: var(--white); border-radius: 999px; padding: 3px 14px; font-size: 14px; color: var(--ink-2); }
+    .mode-btn { border: 0; border-radius: 999px; padding: 8px 14px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--ink); color: var(--paper); }
+    .mode-btn[aria-pressed="true"] { background: var(--mark); color: var(--ink); }
+    .page { position: relative; padding: 28px clamp(18px, 4vw, 36px) 36px; min-height: 380px; }
+    .page.on { cursor: text; }
+    .page .kicker { font-size: 14px; color: var(--ink-2); font-weight: 700; margin-bottom: 6px; }
+    .page h3 { font-size: clamp(21px, 3vw, 26px); margin-bottom: 14px; }
+    .page p { font-size: 17px; line-height: 1.9; }
+    .t { border-bottom: 2px dotted var(--order); }
+    .page.on .t { cursor: pointer; }
+    .t.marked { border-bottom-color: transparent; background: linear-gradient(transparent 58%, rgba(255,224,102,.9) 58%); box-shadow: inset 0 -2px 0 #e0b400; }
+    .sample { font-size: 14px; color: var(--ink-2); margin: 12px 0 0; }
+    .toast { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+      background: var(--ink); color: var(--paper); border-radius: 999px; padding: 7px 16px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .toast .pen { width: 18px; height: 6px; border-radius: 2px; background: var(--mark); }
+    @media (max-width: 520px) { .toast { font-size: 13px; padding: 6px 12px; } .toast .long { display: none; } }
+
+    /* 댓글 칸 (확장 프로그램과 같은 모양) */
+    .card { position: absolute; z-index: 5; width: min(340px, calc(100% - 24px)); background: #fffdf7; color: var(--ink);
+      border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px rgba(31,28,23,.2), 0 2px 6px rgba(31,28,23,.08);
+      font-size: 14px; line-height: 1.65; }
+    .card::before { content: ""; position: absolute; top: -7px; left: var(--tip, 22px); width: 12px; height: 12px; background: var(--paper);
+      border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+    .card .head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px 14px; background: var(--paper); border-bottom: 1px solid #efe6d2; border-radius: 16px 16px 0 0; }
+    .card .av { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--order); color: var(--white); font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+    .card .who { flex: 1; font-size: 13px; font-weight: 800; }
+    .card .x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); font-size: 18px; cursor: pointer; }
+    .card .x:hover { background: #efe6d2; }
+    .card .quote { margin: 10px 14px 0; padding: 2px 0 2px 10px; border-left: 3px solid #e0b400; color: var(--ink-2); font-size: 13px; font-weight: 400; }
+    .card .thread { max-height: 320px; overflow-y: auto; padding: 0 14px; }
+    .card .q { margin: 12px 0 0 auto; width: fit-content; max-width: 88%; background: var(--order); color: var(--white); padding: 7px 12px; border-radius: 14px 14px 4px 14px; font-weight: 600; }
+    .card .a { margin: 10px 0 4px; }
+    .card .a h4 { margin: 10px 0 2px; font-size: 12.5px; font-weight: 800; color: var(--order); }
+    .card .a p { font-size: 14px; line-height: 1.65; margin: 0 0 6px; }
+    .card .flow { background: var(--order-soft); border-radius: 10px; padding: 5px 10px; font-weight: 700; }
+    .card .a strong { background: linear-gradient(transparent 60%, var(--mark) 60%); }
+    .card .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 0; }
+    .card .chip { border: 1px solid #cfe3d6; background: #f1f8f3; color: var(--order); border-radius: 999px; padding: 4px 11px; min-height: 32px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .card .chip:hover { background: var(--order-soft); }
+    .card .ask { display: flex; align-items: flex-end; gap: 8px; margin: 10px 14px 12px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .card .ask:focus-within { border-color: var(--order); box-shadow: 0 0 0 3px var(--order-soft); }
+    .card input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; padding: 4px 0; color: var(--ink); }
+    .card .send { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--order); color: var(--white); font-size: 16px; font-weight: 800; cursor: pointer; }
+    .card .send:disabled { background: #cfc6b2; }
+
+    .howto { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+    .howto li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .howto .n { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+    .howto b { display: block; font-size: 18px; }
+    .howto span { color: var(--ink-2); }
+
+    /* ---------- 답의 순서 ---------- */
+    .order-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 40px; }
+    .order-row b { background: var(--white); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 18px; font-size: 18px; }
+    .order-row b.src { background: var(--mark); }
+    .order-row i { font-style: normal; font-weight: 800; color: var(--ink-2); }
+    .feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 760px) { .feats { grid-template-columns: minmax(0, 1fr); } }
+    .feats h3 { margin-bottom: 8px; }
+    .feats p { color: var(--ink-2); margin: 0; }
+    .feats .ex { margin-top: 14px; font-size: 15px; background: var(--paper-2); border-radius: 12px; padding: 10px 14px; color: var(--ink); }
+
+    /* ---------- 설치 ---------- */
+    .install { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+    .install li { counter-increment: s; position: relative; padding: 20px 0 20px 64px; border-top: 1px solid var(--line); }
+    .install li::before { content: counter(s); position: absolute; left: 0; top: 18px; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--order); color: var(--white); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+    .install b { font-size: 19px; display: block; margin-bottom: 4px; }
+    .install p { margin: 0; color: var(--ink-2); }
+    .install code { font: 600 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--paper-2); border-radius: 6px; padding: 2px 6px; overflow-wrap: anywhere; }
+    .dl { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .dl-msg { font-size: 15px; color: var(--ink-2); }
+    .copy { border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 4px 12px; min-height: 34px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-left: 6px; }
+    .warn { margin-top: 32px; }
+    .warn ul { margin: 8px 0 0; padding-left: 1.2em; }
+    .warn li { margin-bottom: 6px; }
+
+    details { border-top: 1px solid var(--line); padding: 4px 0; }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 700; font-size: 18px; padding: 14px 0; list-style-position: inside; }
+    details p { color: var(--ink-2); margin: 0 0 16px; }
+    :focus-visible { outline: 3px solid var(--order); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="wrap page-top">
+    <h1><span class="hl">S.M 도우미</span></h1>
+    <p class="lead">뉴스를 읽다가 막히는 경제 용어에 밑줄을 긋고 댓글로 물어보십시오. 도우미가 그 자리에서 출처와 함께 답합니다.</p>
+    <div class="hero-actions">
+      <a class="btn order" href="#try">직접 해 보기</a>
+      <a class="btn ghost" href="#install">설치 방법 보기</a>
+    </div>
+  </div>
+
+  <section class="band" id="try" style="padding-top:64px">
+    <div class="wrap demo-grid">
+      <div>
+        <div class="win">
+          <div class="win-bar">
+            <i></i><i></i><i></i>
+            <span class="addr">경제 기사를 읽는 중</span>
+            <button class="mode-btn" id="mode" aria-pressed="false">밑줄 모드 켜기</button>
+          </div>
+          <div class="page" id="page">
+            <div class="kicker">금리와 환율</div>
+            <h3>금리를 올리면 물가는 왜 잡힐까</h3>
+            <p><span class="t" data-t="기준금리">기준금리</span>가 오르면 돈을 빌리는 값이 비싸집니다. 금리가 높은 나라로 돈이 몰리면 그 나라 돈의 가치가 올라 <span class="t" data-t="환율">환율</span>이 내려가고, 수입품 값이 싸지면서 <span class="t" data-t="인플레이션">인플레이션</span>이 누그러질 수 있습니다. 반대로 금리를 내리면 소비와 투자가 살아나지만, 물가가 다시 오를 위험이 커집니다.</p>
+            <div class="toast" id="toast" hidden><span class="pen"></span>밑줄 모드<span class="long"> · 점선 친 용어를 누르거나 드래그하십시오</span></div>
+          </div>
+        </div>
+        <p class="sample">체험용 예시 글과 미리 써 둔 답입니다. 실제 도우미는 질문마다 웹을 검색해 새로 답합니다.</p>
+      </div>
+      <div>
+        <div class="sec-head" style="margin-bottom:24px">
+          <h2>밑줄 긋고, 댓글로 묻기</h2>
+        </div>
+        <ol class="howto">
+          <li><span class="n">1</span><div><b>밑줄 모드를 켭니다</b><span><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>, 맥에서는 <kbd>Option</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>를 누릅니다. 왼쪽 체험 화면에서는 ‘밑줄 모드 켜기’를 누르십시오.</span></div></li>
+          <li><span class="n">2</span><div><b>궁금한 부분을 드래그합니다</b><span>형광펜 밑줄이 그어지고, 바로 아래에 작은 댓글 칸이 열립니다.</span></div></li>
+          <li><span class="n">3</span><div><b>댓글로 묻습니다</b><span>질문을 쓰거나 ‘기본 설명’, ‘왜 그럴까?’ 같은 버튼을 누르면 답이 달립니다. 같은 칸에서 이어서 더 물을 수 있습니다.</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>답은 이 순서로 옵니다</h2>
+        <p class="muted">질문 없이 ‘기본 설명’을 고르면, 경제용어 사전과 같은 흐름으로 짧게 정리합니다.</p>
+      </div>
+      <div class="order-row">
+        <b>정의</b><i>→</i><b>원리</b><i>→</i><b>예시</b><i>→</i><b>최근 상황</b><i>→</i><b class="src">출처</b>
+      </div>
+      <div class="feats">
+        <div class="box">
+          <h3>글의 맥락을 읽습니다</h3>
+          <p>밑줄 친 말과 함께 주변 문장도 보냅니다. 같은 ‘금리’라도 그 기사에서 쓰인 뜻에 맞춰 설명합니다.</p>
+        </div>
+        <div class="box">
+          <h3>원인과 결과를 화살표로</h3>
+          <p>왜 그런 일이 생기는지 한 줄 흐름으로 먼저 보여 주고, 그다음에 풀어 씁니다.</p>
+          <p class="ex">환율 상승 → 수입품 값 상승 → 물가 상승</p>
+        </div>
+        <div class="box">
+          <h3>최근 소식은 검색해서</h3>
+          <p>최근 숫자와 뉴스는 답하기 전에 웹을 검색해 확인하고, 참고한 기사를 번호 붙은 출처 링크로 남깁니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="install">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>설치 방법</h2>
+        <p class="muted">크롬(Chrome) 컴퓨터 버전에서 설치합니다. 휴대폰에서는 쓸 수 없습니다.</p>
+      </div>
+      <div class="read">
+        <ol class="install">
+          <li>
+            <b>설치 파일을 받습니다</b>
+            <p>압축 파일(sm-ai-extension.zip)을 받아 압축을 풉니다. <code>sm-ai-extension</code> 폴더가 생깁니다.</p>
+            <div class="dl">
+              <a class="btn order" id="dl-link" href="sm-ai-extension.zip" download>설치 파일 받기</a>
+              <button class="btn order" id="dl" hidden>설치 파일 받기</button>
+              <span class="dl-msg" id="dl-msg"></span>
+            </div>
+          </li>
+          <li>
+            <b>확장 프로그램 관리 화면을 엽니다</b>
+            <p>크롬 주소창에 <code>chrome://extensions</code>를 붙여 넣고 들어갑니다.<button class="copy" data-copy="chrome://extensions">주소 복사</button></p>
+          </li>
+          <li>
+            <b>개발자 모드를 켭니다</b>
+            <p>화면 오른쪽 위의 ‘개발자 모드’ 스위치를 켭니다.</p>
+          </li>
+          <li>
+            <b>폴더를 불러옵니다</b>
+            <p>‘압축해제된 확장 프로그램을 로드합니다’를 누르고, 1번에서 푼 <code>sm-ai-extension</code> 폴더를 고릅니다. 목록에 ‘S.M 도우미’가 나타나면 설치가 끝난 것입니다.</p>
+          </li>
+          <li>
+            <b>API 키를 넣습니다</b>
+            <p>설치하면 설정 화면이 저절로 열립니다. Anthropic API 키를 넣고 ‘연결 시험’을 누른 뒤, ‘연결되었습니다’가 나오면 ‘저장’을 누릅니다. 키는 <code>console.anthropic.com</code>에서 만들 수 있습니다.</p>
+          </li>
+          <li>
+            <b>뉴스 하나를 열고 써 봅니다</b>
+            <p>아무 기사에서 <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>(맥은 <kbd>Option</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>)를 누르고, 궁금한 용어를 드래그하십시오. 단축키가 안 먹으면 <code>chrome://extensions/shortcuts</code>에서 다른 키로 바꿀 수 있습니다.</p>
+          </li>
+        </ol>
+
+        <div class="box collapse warn">
+          <b>API 키를 쓸 때 꼭 지킬 것</b>
+          <ul>
+            <li>API 키는 비밀번호와 같습니다. 다른 사람에게 보내거나 화면에 띄워 두지 마십시오.</li>
+            <li>질문할 때마다 키 주인의 계정에 사용량만큼 요금이 붙습니다. 설정에서 더 저렴한 모델을 고를 수 있습니다.</li>
+            <li>학교 공용 컴퓨터처럼 여러 사람이 쓰는 컴퓨터에는 키를 저장하지 마십시오.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><h2>자주 묻는 질문</h2></div>
+      <div class="read">
+        <details>
+          <summary>어떤 페이지에서 쓸 수 있나요?</summary>
+          <p>대부분의 웹페이지에서 씁니다. 다만 크롬 설정 화면(chrome://로 시작하는 주소), 크롬 웹 스토어, 일부 PDF 보기 화면에서는 크롬이 확장 프로그램을 막아 열리지 않습니다.</p>
+        </details>
+        <details>
+          <summary>경제용어 사전과는 무엇이 다른가요?</summary>
+          <p>경제용어 사전은 S.M이 400여 개 용어를 직접 정리해 둔 책장입니다. 도우미는 지금 읽고 있는 글에서 바로 묻는 친구에 가깝습니다. 글의 맥락에 맞춰 답하고, 최근 소식은 그때그때 검색합니다.</p>
+        </details>
+        <details>
+          <summary>답이 틀릴 수도 있나요?</summary>
+          <p>그렇습니다. AI가 쓴 글이라 틀릴 수 있습니다. 그래서 답마다 참고한 기사를 출처로 남깁니다. 중요한 숫자는 출처를 눌러 직접 확인하십시오.</p>
+        </details>
+        <details>
+          <summary>제 키와 질문은 어디로 가나요?</summary>
+          <p>API 키는 내 컴퓨터의 크롬 안에만 저장됩니다. 질문할 때 밑줄 친 말, 주변 문장, 질문이 Anthropic API로만 전송되고, S.M이나 다른 곳으로는 보내지 않습니다.</p>
+        </details>
+        <details>
+          <summary>밑줄 모드는 어떻게 끄나요?</summary>
+          <p><kbd>Esc</kbd>를 한 번 누르면 댓글 칸이 닫히고, 한 번 더 누르면 밑줄 모드가 꺼집니다. 화면 아래 검은 띠의 ‘끝내기’를 눌러도 됩니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="js/layout.js"></script>
+<script>
+{
+  // ---------- 체험용 답 (S.M이 미리 써 둔 예시) ----------
+  const ANSWERS = {
+    "기준금리": {
+      "기본 설명": "## 정의\n**기준금리**는 한국은행 금융통화위원회가 정하는 정책 금리로, 은행들이 정하는 예금·대출 금리의 기준이 됩니다.\n## 원리\n기준금리 인상 → 예금·대출 금리 상승 → 소비·투자 감소 → 물가 상승 압력 완화\n돈을 빌리는 값이 오르면 가계와 기업이 지출을 줄이기 때문입니다.\n## 예시\n한국은행은 물가를 잡으려고 2021년 8월부터 2023년 1월까지 기준금리를 연 0.5%에서 3.5%로 올렸습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 금리 결정 소식을 날짜, 출처와 함께 보여 줍니다.",
+      "왜 그럴까?": "금리는 돈을 빌리는 값입니다. 값이 오르면 덜 빌리고 덜 쓰게 됩니다.\n대출 금리 상승 → 이자 부담 증가 → 집·차·설비에 쓰는 돈 감소\n예금 금리가 오르면 돈을 쓰기보다 저축하려는 마음도 커집니다. 그래서 중앙은행은 물가가 너무 빨리 오를 때 기준금리를 올립니다.",
+      "실제 사례": "미국 연방준비제도는 2022년 3월부터 2023년 7월까지 기준금리를 0~0.25%에서 5.25~5.5%로 올렸습니다. 40여 년 만에 가장 빠르게 오르던 물가를 잡기 위해서였습니다."
+    },
+    "환율": {
+      "기본 설명": "## 정의\n**환율**은 두 나라 돈을 바꾸는 비율입니다. 원·달러 환율이 1,300원이면 1달러를 사는 데 1,300원이 듭니다.\n## 원리\n환율 상승(원화 가치 하락) → 수입품의 원화 가격 상승 → 생산비 증가 → 소비자 물가 상승\n대신 수출 기업은 같은 물건을 외국에 더 싸게 팔 수 있어 유리해집니다.\n## 예시\n1997년 외환위기 때 원·달러 환율은 800원대에서 한때 1,900원대까지 치솟았습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 환율 소식을 날짜, 출처와 함께 보여 줍니다.",
+      "왜 그럴까?": "환율도 시장에서 수요와 공급으로 정해집니다.\n달러를 사려는 사람 증가 → 달러 값 상승 → 원·달러 환율 상승\n외국인 투자자가 한국 주식을 팔고 떠나거나, 미국 금리가 크게 올라 달러로 돈이 몰리면 달러를 찾는 사람이 늘어 환율이 오릅니다.",
+      "실제 사례": "2022년 9월 원·달러 환율은 2009년 이후 13년 만에 1,400원을 넘었습니다. 미국이 기준금리를 빠르게 올리면서 달러 가치가 크게 오른 때였습니다."
+    },
+    "인플레이션": {
+      "기본 설명": "## 정의\n**인플레이션**은 물가가 전반적으로 계속 오르는 현상입니다. 같은 돈으로 살 수 있는 물건이 줄어듭니다.\n## 원리\n원자재 값 상승이나 수요 증가 → 기업의 가격 인상 → 물가 상승 → 돈의 구매력 하락\n## 예시\n2022년 한국의 소비자물가 상승률은 5.1%로, 외환위기 때인 1998년(7.5%) 이후 24년 만에 가장 높았습니다.\n## 최근 상황\n실제 도우미는 이 자리에 웹 검색으로 찾은 최근 물가 소식을 날짜, 출처와 함께 보여 줍니다.",
+      "왜 그럴까?": "물가가 오르는 길은 크게 두 가지입니다.\n사려는 사람 증가 → 물건 부족 → 가격 상승\n원유·곡물 값 상승 → 만드는 비용 증가 → 가격 상승\n2022년에는 코로나19 뒤 살아난 수요와, 러시아의 우크라이나 침공으로 치솟은 에너지·곡물 값이 겹쳤습니다.",
+      "실제 사례": "짐바브웨는 2000년대 후반 돈을 마구 찍어 내면서 물가가 걷잡을 수 없이 올랐습니다. 2009년 초에는 100조 짐바브웨 달러 지폐까지 발행했고, 결국 자국 화폐 사용을 멈췄습니다."
+    }
+  };
+  const CHIPS = ["기본 설명", "왜 그럴까?", "실제 사례"];
+  const FREE = "체험판에서는 위의 버튼 질문에만 답할 수 있습니다. 확장 프로그램을 설치하면 무엇이든 자유롭게 물을 수 있습니다.";
+
+  const page = document.getElementById("page");
+  const modeBtn = document.getElementById("mode");
+  const toast = document.getElementById("toast");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let on = false, card = null, timer = 0;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const render = (md) => md.split("\n").map((line) => {
+    const t = line.trim();
+    if (!t) return "";
+    if (t.startsWith("## ")) return `<h4>${esc(t.slice(3))}</h4>`;
+    const html = esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    return t.includes("→") && t.length < 140 ? `<p class="flow">${html}</p>` : `<p>${html}</p>`;
+  }).join("");
+
+  function setMode(v) {
+    on = v;
+    page.classList.toggle("on", v);
+    toast.hidden = !v;
+    modeBtn.setAttribute("aria-pressed", String(v));
+    modeBtn.textContent = v ? "밑줄 모드 끄기" : "밑줄 모드 켜기";
+    if (!v) closeCard();
+  }
+
+  function closeCard() {
+    clearInterval(timer);
+    if (card) card.remove();
+    card = null;
+    page.querySelectorAll(".t.marked").forEach((t) => t.classList.remove("marked"));
+  }
+
+  function openCard(term) {
+    closeCard();
+    const span = page.querySelector(`.t[data-t="${term}"]`);
+    span.classList.add("marked");
+    const pr = page.getBoundingClientRect();
+    const rects = span.getClientRects();
+    const r = rects[rects.length - 1];
+    const W = Math.min(340, pr.width - 24);
+    const left = Math.max(12, Math.min(r.left - pr.left - 18, pr.width - W - 12));
+    card = document.createElement("div");
+    card.className = "card";
+    card.style.cssText = `left:${left}px;top:${r.bottom - pr.top + 12}px;--tip:${Math.max(14, Math.min(W - 26, r.left - pr.left - left + 4))}px`;
+    card.innerHTML = `
+      <div class="head"><span class="av">S.M</span><span class="who">S.M 도우미</span><button class="x" aria-label="닫기">×</button></div>
+      <div class="quote">${esc(term)}</div>
+      <div class="thread"></div>
+      <div class="chips">${CHIPS.map((c) => `<button class="chip">${c}</button>`).join("")}</div>
+      <form class="ask"><input aria-label="질문" placeholder="궁금한 점을 적어 주십시오…"><button class="send" aria-label="보내기">↑</button></form>`;
+    page.appendChild(card);
+    card.querySelector(".x").addEventListener("click", closeCard);
+    card.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => ask(term, b.textContent, ANSWERS[term][b.textContent])));
+    card.querySelector(".ask").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = card.querySelector("input");
+      const q = input.value.trim();
+      input.value = "";
+      if (!q) ask(term, "기본 설명", ANSWERS[term]["기본 설명"]);
+      else ask(term, q, FREE);
+    });
+    const box = card.getBoundingClientRect();
+    if (box.bottom > innerHeight) card.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }
+
+  // 답을 조금씩 써 내려가며 보여 줍니다
+  function ask(term, label, text) {
+    if (!card) return;
+    clearInterval(timer);
+    const thread = card.querySelector(".thread");
+    const q = document.createElement("div");
+    q.className = "q";
+    q.textContent = label;
+    const a = document.createElement("div");
+    a.className = "a";
+    thread.append(q, a);
+    card.querySelector(".send").disabled = true;
+    let i = still ? text.length : 0;
+    const step = () => {
+      i = Math.min(text.length, i + 4);
+      a.innerHTML = render(text.slice(0, i));
+      thread.scrollTop = thread.scrollHeight;
+      if (i >= text.length) { clearInterval(timer); if (card) card.querySelector(".send").disabled = false; }
+    };
+    step();
+    if (i < text.length) timer = setInterval(step, 16);
+  }
+
+  modeBtn.addEventListener("click", () => setMode(!on));
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && e.shiftKey && e.code === "KeyE") { e.preventDefault(); setMode(!on); }
+    if (e.key === "Escape") { if (card) closeCard(); else if (on) setMode(false); }
+  });
+  page.addEventListener("click", (e) => {
+    const t = e.target.closest(".t");
+    if (!on || !t || (card && card.contains(e.target))) return;
+    if (String(getSelection()).trim()) return;
+    openCard(t.dataset.t);
+  });
+  page.addEventListener("mouseup", (e) => {
+    if (!on || (card && card.contains(e.target))) return;
+    const s = String(getSelection()).trim();
+    if (!s) return;
+    const hit = Object.keys(ANSWERS).find((k) => s.includes(k) || k.includes(s));
+    getSelection().removeAllRanges();
+    if (hit) openCard(hit);
+  });
+
+  // ---------- 주소 복사 ----------
+  document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "복사했습니다"; }
+    catch (_) { b.textContent = "직접 복사해 주십시오"; }
+    setTimeout(() => (b.textContent = "주소 복사"), 2000);
+  }));
+
+  // ---------- 설치 파일 받기 (가능한 화면에서만) ----------
+  const FILES = ["manifest.json", "background.js", "content.js", "options.html", "options.js", "icons/16.png", "icons/48.png", "icons/128.png"];
+  const dl = document.getElementById("dl");
+  const dlMsg = document.getElementById("dl-msg");
+  const tryDownloads = () => window.claude?.use?.("downloads");
+  Promise.resolve(tryDownloads() || new Promise((r) => addEventListener("load", () => r(tryDownloads())))).then((downloads) => {
+    if (!downloads) return;
+    document.getElementById("dl-link").hidden = true;
+    dl.hidden = false;
+    dlMsg.textContent = "";
+    dl.addEventListener("click", async () => {
+      dl.disabled = true;
+      dlMsg.textContent = "파일을 묶는 중입니다…";
+      try {
+        if (!window.JSZip) throw new Error("압축 도구를 불러오지 못했습니다.");
+        const zip = new JSZip();
+        for (const f of FILES) {
+          const res = await fetch("ai-extension/" + f);
+          if (!res.ok) throw new Error(f + " 파일을 찾지 못했습니다.");
+          zip.file("sm-ai-extension/" + f, await res.blob());
+        }
+        const data = await zip.generateAsync({ type: "blob" });
+        await downloads.save({ filename: "sm-ai-extension.zip", data });
+        dlMsg.textContent = "받았습니다. 압축을 풀고 2번으로 넘어가십시오.";
+      } catch (err) {
+        dlMsg.textContent = "받지 못했습니다. " + (err && err.message ? err.message : "") + " 다시 눌러 주십시오.";
+      } finally {
+        dl.disabled = false;
+      }
+    });
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

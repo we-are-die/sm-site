@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S.M · Selfish Market</title>
+  <meta name="claude:search" content="경제학을 공부한 학생 팀이 만든 경제 탐구 사이트의 첫 화면입니다. 같은 이기적인 선택이 시장을 살리기도 하고 공동체를 무너뜨리기도 하는 이유를 묻고, 공유 목초지 실험과 죄수의 딜레마를 직접 해 볼 수 있어요. 크림색 바탕에 노란 형광펜 제목의 교육용 웹사이트입니다.">
+  <meta name="description" content="같은 이기적인 선택이 왜 어떤 때는 시장을 살리고, 어떤 때는 공동체를 무너뜨릴까? 드리미학교 3P 창의활동 S.M의 경제 탐구 사이트.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<main>
+
+  <!-- 2. 두 장면 -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>두 장면을 나란히 놓아 보면</h2>
+        <p class="muted">둘 다 등장인물은 자기 이익만 생각해요. 그런데 결과는 완전히 다릅니다.</p>
+      </div>
+      <div class="scenes">
+        <article class="scene order">
+          <div class="scene-tag">장면 1 · 동네 아이스크림 가게</div>
+          <h3>주인은 돈을 벌려고 팔고,<br>손님은 먹고 싶어서 산다</h3>
+          <p>아무도 "이 동네엔 아이스크림이 몇 개 필요하다"고 정해 주지 않아요. 그런데도 더운 날엔 가격이 오르고, 가게는 더 만들고, 손님은 원하는 만큼 사 먹습니다. 각자 자기 이익을 따랐을 뿐인데 거래가 저절로 맞춰지죠.</p>
+          <p class="scene-end">애덤 스미스는 이것을 <strong>보이지 않는 손</strong>이라고 불렀어요.</p>
+        </article>
+        <article class="scene collapse">
+          <div class="scene-tag">장면 2 · 아프리카 초원의 검정코뿔소</div>
+          <h3>뿔을 팔면 큰돈이 되고,<br>코뿔소는 아무의 것도 아니다</h3>
+          <p>검정코뿔소는 1970년 약 6만 5천 마리에서 2,500마리까지 줄었어요. 뿔은 암시장에서 비싸게 팔리는데, 코뿔소는 공장에서 새로 만들 수 없습니다. 줄어들수록 값은 더 오르고, 사냥은 더 심해졌어요.</p>
+          <p class="scene-end">누구나 쓸 수 있지만 누구도 책임지지 않는 자원은 <strong>공유지의 비극</strong>을 맞습니다.</p>
+        </article>
+      </div>
+      <p class="source small muted">출처: 찰스 윌런, 『벌거벗은 경제학』 1장·2장 (팀 독서 노트)</p>
+    </div>
+  </section>
+
+  <!-- 3. 차이를 만드는 것 -->
+  <section class="band">
+    <div class="wrap split">
+      <div>
+        <h2>차이는 <span class="hl">이익과 비용이<br>누구에게 가는가</span>에 있어요</h2>
+      </div>
+      <div class="read">
+        <p>아이스크림 가게에서는 내가 얻는 이익과 내가 치르는 비용이 모두 나에게 돌아와요. 가격이 그 둘을 정확히 알려 주니, 각자 계산만 잘해도 시장 전체가 잘 돌아갑니다.</p>
+        <p>코뿔소나 공동 목초지는 달라요. 자원을 쓰면 <strong class="c-collapse">이익은 쓴 사람이 다 가지지만, 자원이 줄어드는 손해는 모두가 나눠서</strong> 집니다. 그러니 각자에게는 "남이 가져가기 전에 내가 더 빨리 쓰는 것"이 합리적인 선택이 돼요.</p>
+        <p>사람이 원래 나빠서가 아니에요. <span class="hl">주어진 동기(유인)가 그렇게 행동하게 만드는 것</span>입니다. 경제학에서는 이렇게 내 행동의 비용이 남에게 넘어가는 것을 <a href="dictionary.html#외부효과">외부효과</a>라고 불러요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 목초지 실험 -->
+  <section id="pasture">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>직접 해 보기: 마을 공동 목초지</h2>
+        <p class="muted">당신은 목동 네 명 중 한 명이에요. 해마다 양을 몇 마리 풀어 놓을지 정하세요. 양 한 마리가 풀 1만큼을 먹고, 그만큼 돈을 벌어요. 풀은 남은 만큼 해마다 다시 자랍니다. 12년을 버텨 보세요.</p>
+      </div>
+
+      <div class="game" data-game>
+        <div class="game-modes" role="radiogroup" aria-label="마을의 규칙">
+          <button class="mode" role="radio" aria-checked="true" data-mode="free">
+            <strong>규칙 없음</strong>
+            <span>다른 목동들은 해마다 양 8마리씩 풉니다</span>
+          </button>
+          <button class="mode" role="radio" aria-checked="false" data-mode="rule">
+            <strong>함께 정한 약속</strong>
+            <span>모두 3마리까지만. 서로 지켜보고, 약속을 깨면 다들 알게 돼요</span>
+          </button>
+        </div>
+
+        <div class="game-board">
+          <div class="field" aria-hidden="true"><div class="grass" data-grass></div></div>
+          <div class="stats">
+            <div><span class="muted small">올해</span><b data-year>1년째</b></div>
+            <div><span class="muted small">남은 풀</span><b data-left>100</b></div>
+            <div><span class="muted small">내가 번 돈</span><b data-mine>0</b></div>
+            <div><span class="muted small">마을 전체</span><b data-all>0</b></div>
+          </div>
+        </div>
+
+        <div class="game-controls">
+          <label for="sheep">올해 풀어 놓을 내 양: <b data-sheep-out>3</b>마리</label>
+          <input id="sheep" type="range" min="0" max="10" value="3" data-sheep>
+          <div class="game-buttons">
+            <button class="btn" data-step>1년 보내기</button>
+            <button class="btn ghost" data-reset>처음부터</button>
+          </div>
+        </div>
+
+        <p class="game-msg" data-msg aria-live="polite">양의 수를 정하고 "1년 보내기"를 누르세요.</p>
+        <ol class="game-log" data-log></ol>
+      </div>
+      <p class="small muted">실제 숫자가 아니라 원리를 보여 주려고 단순하게 만든 모형이에요. 풀은 남은 양이 절반일 때 가장 빨리 자라고, 바닥나면 다시 자라지 않아요.</p>
+    </div>
+  </section>
+
+  <!-- 5. 죄수의 딜레마 -->
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>왜 약속을 안 지킬까: 죄수의 딜레마</h2>
+        <p class="muted">두 공범이 따로 잡혀 조사를 받아요. 서로 말을 맞출 수 없습니다. 상대가 어떻게 할지 골라 보고, 나에게 무엇이 유리한지 확인해 보세요.</p>
+      </div>
+      <div class="pd">
+        <div class="pd-pick" role="radiogroup" aria-label="상대 공범의 선택">
+          <span class="small muted">상대가 만약</span>
+          <button class="pick" role="radio" aria-checked="true" data-other="silent">입을 다문다면</button>
+          <button class="pick" role="radio" aria-checked="false" data-other="confess">자백한다면</button>
+        </div>
+        <div class="pd-grid" data-pd>
+          <div class="pd-cell" data-me="silent">
+            <div class="small muted">내가 입을 다물면</div>
+            <b data-out></b>
+          </div>
+          <div class="pd-cell" data-me="confess">
+            <div class="small muted">내가 자백하면</div>
+            <b data-out></b>
+          </div>
+        </div>
+        <p class="pd-msg" data-pd-msg></p>
+      </div>
+      <div class="box pd-end">
+        <p><strong>상대가 무엇을 하든 나는 자백하는 쪽이 유리해요.</strong> 그래서 둘 다 자백하고, 둘 다 입을 다물었을 때보다 무거운 벌을 받습니다. 각자는 합리적으로 골랐는데, 함께 보면 손해예요. 서로 믿고 협력할 수 없기 때문에 생기는 문제입니다.</p>
+        <p class="small muted" style="margin:0">출처: 『벌거벗은 경제학』 2장. 이 구조는 목초지, 가격 담합, 군비 경쟁처럼 경제 곳곳에 숨어 있어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 탐구질문 -->
+  <section class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>그렇다면 규칙이 없는 곳에서<br>사람들은 어떻게 질서를 만들까?</h2>
+        <p class="lead">우리 팀의 탐구질문이에요. 지금까지 읽은 책에서 찾은 실마리는 이렇습니다.</p>
+      </div>
+      <div class="clues">
+        <div>
+          <h3>가격과 재산권</h3>
+          <p>주인이 분명하면 아끼는 사람이 이익을 봐요. 시장이 잘 돌아가려면 정부가 재산권과 법을 지켜 줘야 합니다.</p>
+          <p class="small muted">『맨큐의 경제학』 1장</p>
+        </div>
+        <div>
+          <h3>도덕과 사회적 제재</h3>
+          <p>"남에게 피해 주지 마라"는 배움, 그리고 주변의 눈. 정부가 없어도 사람들이 스스로 행동을 조심하게 만들어요.</p>
+          <p class="small muted">『맨큐의 경제학』 10장</p>
+        </div>
+        <div>
+          <h3>대화와 계약</h3>
+          <p>과수원 주인과 양봉업자는 계약으로 벌통 수를 함께 정해요. 협상이 쉽다면 당사자끼리 문제를 풀 수 있다는 것이 코즈 정리입니다.</p>
+          <p class="small muted">『맨큐의 경제학』 10장</p>
+        </div>
+        <div>
+          <h3>설계와 신뢰</h3>
+          <p>기본값과 사회적 규범을 조금 바꾸면 사람들은 강요 없이도 더 나은 선택을 해요. 그리고 서로를 믿을 수 있어야 약속이 지켜집니다.</p>
+          <p class="small muted">『넛지』, 『벌거벗은 경제학』 2장</p>
+        </div>
+      </div>
+      <p class="dark-note">엘리너 오스트롬의 『공유의 비극을 넘어』와 로버트 액설로드의 『협력의 진화』를 읽으며 이 답을 더 채워 갈 예정이에요.</p>
+    </div>
+  </section>
+
+  <!-- 7. 사이트 둘러보기 -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>이 사이트에서 할 수 있는 것</h2>
+      </div>
+      <div class="routes">
+        <a class="route" href="dictionary.html">
+          <h3>경제용어 사전</h3>
+          <p>경제 용어 400여 개를 미시·거시로 나눠, 정의와 그래프, 실제 사례, 판단 기준까지 차례로 풀었어요.</p>
+          <span class="go">사전 열기 →</span>
+        </a>
+        <a class="route" href="cards.html">
+          <h3>카드뉴스</h3>
+          <p>꼭 알아야 할 경제 개념 10가지를 한 편에 아홉 장씩, 질문으로 시작해 세 줄 요약으로 끝나게 풀었어요.</p>
+          <span class="go">카드 넘겨 보기 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. 크리스천의 눈 -->
+  <section class="band">
+    <div class="wrap split">
+      <div>
+        <h2>크리스천으로서<br><span class="hl">돈을 바라보는 눈</span></h2>
+      </div>
+      <div class="read">
+        <p>경제학은 돈을 많이 벌거나 잘 쓰는 법만 가르치지 않아요. 우리의 선택이 사회에 어떤 영향을 주는지 이해하는 과정이에요.</p>
+        <p>기독교인은 돈을 내 만족을 채우는 수단으로만 볼 수 없어요. 돈을 어떻게 얻고, 어떻게 쓰고, 그것으로 다른 사람에게 어떤 영향을 줄지 고민해야 합니다.</p>
+        <p class="quote">우리의 재능과 자연 자원은 하나님께서 맡기신 것이므로, 그것을 어떻게 쓰는지에 대해 하나님 앞에서 책임을 진다. 이것이 청지기직이다.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="js/layout.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

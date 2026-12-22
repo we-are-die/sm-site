@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>경제용어 사전 · S.M</title>
+  <meta name="claude:search" content="경제 용어 400여 개를 미시경제학과 거시경제학으로 나누고, 용어마다 사진 아래에 궁금증 하나, 핵심 정의(그래프 포함), 비슷한 개념과 비교, 소제목별 실제 사례, 판단 기준을 차례로 풀어 놓은 검색형 경제용어 사전입니다.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/dictionary.css">
+</head>
+<body>
+<main>
+  <!-- 목록 화면 -->
+  <div id="browse">
+    <div class="wrap page-top">
+      <h1><span class="hl">경제용어 사전</span></h1>
+      <p class="lead" id="lead">경제 용어를 하나씩 깊이 풀었습니다. 궁금한 용어를 찾거나 분야별로 둘러보십시오.</p>
+
+      <form class="ask" id="ask" role="search" autocomplete="off">
+        <label for="q" class="small muted">찾을 용어 (한글, 영어, 다른 이름 모두 가능합니다)</label>
+        <div class="ask-row">
+          <input id="q" type="search" placeholder="예: 기회비용, 금리, elasticity" role="combobox"
+                 aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+          <button type="submit">찾기</button>
+        </div>
+        <ul class="suggest" id="suggest" role="listbox" aria-label="추천 용어" hidden></ul>
+      </form>
+    </div>
+
+    <div class="wrap">
+      <div class="fields" role="tablist" aria-label="분야" id="fields"></div>
+      <p class="field-about" id="field-about"></p>
+      <div class="tags" id="tags" role="group" aria-label="세부 주제"></div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+
+  <!-- 용어 화면 -->
+  <article id="term" class="term" hidden></article>
+</main>
+<script src="js/layout.js"></script>
+<script>window.TERMS = [];</script>
+<script src="js/terms/a-basics.js"></script>
+<script src="js/terms/b-supply-demand.js"></script>
+<script src="js/terms/c-policy-welfare.js"></script>
+<script src="js/terms/d-tax-labor-income.js"></script>
+<script src="js/terms/e-firms-markets.js"></script>
+<script src="js/terms/f-choice-behavior.js"></script>
+<script src="js/terms/g-macro-growth-finance.js"></script>
+<script src="js/terms/h-money-unemployment.js"></script>
+<script src="js/terms/i-open-macro-policy.js"></script>
+<script src="js/terms/extra.js"></script>
+<script src="js/terms/plus-a.js"></script>
+<script src="js/terms/plus-b.js"></script>
+<script src="js/terms/plus-c.js"></script>
+<script src="js/terms/plus-d.js"></script>
+<script src="js/terms/plus-e.js"></script>
+<script src="js/terms/plus-f.js"></script>
+<script src="js/terms/plus-g.js"></script>
+<script src="js/terms/plus-h.js"></script>
+<script src="js/terms/plus-i.js"></script>
+<script src="js/terms/v3-a.js"></script>
+<script src="js/terms/v3-b.js"></script>
+<script src="js/terms/v3-c.js"></script>
+<script src="js/terms/v3-d.js"></script>
+<script src="js/terms/v3-e.js"></script>
+<script src="js/terms/v3-f.js"></script>
+<script src="js/terms/v3-g.js"></script>
+<script src="js/terms/v3-h.js"></script>
+<script src="js/terms/v3-i.js"></script>
+<script src="img/photos/credits.js"></script>
+<script src="js/graphs.js"></script>
+<script src="js/dictionary.js"></script>
+</body>
+</html>
