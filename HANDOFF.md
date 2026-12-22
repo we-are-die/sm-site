@@ -1,4 +1,4 @@
-# S.M 사이트 인수인계 (2026-12-21, 최찬규 → 김현성)
+# S.M 사이트 인수인계 (2026-12-21 최찬규 → 김현성, 2026-12-22 GitHub로 옮김)
 
 이 폴더는 S.M(Selfish Market) 사이트의 원본 파일 전체입니다. 이 파일을 먼저 읽고 이어서 작업하면 됩니다.
 Claude에게 처음 말할 때: "HANDOFF.md 읽고 이 사이트 이어서 작업해줘."
@@ -10,7 +10,9 @@ Claude에게 처음 말할 때: "HANDOFF.md 읽고 이 사이트 이어서 작�
 | 팀 | S.M(Selfish Market) · 김현성, 최찬규 |
 | 활동 | 드리미학교 2026-2 3P 창의활동 |
 | 발표 | 2026-12-26, 사이트를 소개하는 단순 발표(심사 아님) |
-| 최찬규 계정의 사이트 | https://claude.ai/artifact/FNNnhxZj17fBTxASLYCi1K (공개) |
+| 사이트 주소 | https://we-are-die.github.io/sm-site/ (GitHub Pages, 공개) |
+| 원본 저장소 | https://github.com/we-are-die/sm-site (GitHub 조직 we-are-die, 공개) |
+| 예전 주소 | 최찬규 계정의 Claude 사이트(https://claude.ai/artifact/FNNnhxZj17fBTxASLYCi1K)는 2026-12-22부터 쓰지 않습니다. 여기서 고친 내용은 GitHub 사이트에 반영되지 않습니다. |
 | 만든 방법 | Claude로 만든 정적 웹사이트(HTML·CSS·자바스크립트). 빌드 과정 없음 |
 
 ## 사이트 구성
@@ -97,8 +99,13 @@ sm-site/
 │  └─ terms/   용어 데이터 28개 파일
 ├─ img/photos/   사진 69장 + credits.js(출처)
 ├─ ai-extension/   크롬 확장 코드
-└─ sm-ai-extension.zip   확장 설치 파일
+├─ sm-ai-extension.zip   확장 설치 파일 (AI 도우미 페이지의 '설치 파일 받기' 버튼이 이 파일을 내려받게 합니다)
+├─ HANDOFF.md   이 문서
+└─ .gitignore · .nojekyll   GitHub용 설정 파일. 지우지 않습니다.
 ```
+
+- 모든 경로는 `css/site.css`처럼 상대 경로로 씁니다. `/css/site.css`처럼 `/`로 시작하면 GitHub 사이트 주소(`/sm-site/` 아래)에서 깨집니다.
+- `ai-extension/` 안의 파일을 고치면 `sm-ai-extension.zip`도 다시 묶어야 방문자가 새 버전을 받습니다.
 
 - 밝은 종이 느낌의 테마 하나만 씁니다. 다크 모드는 없습니다.
 - 색은 `css/site.css` 맨 위의 이름 붙은 색만 씁니다.
@@ -127,15 +134,26 @@ sm-site/
 - [ ] (선택) 카드뉴스 2~10편 만들기: 비교우위, 수요와 공급, 외부효과, 공공재와 공유자원, 죄수의 딜레마, GDP, 인플레이션, 실업, 주식. 제목과 정의는 `js/cardnews.js`에 있습니다.
 - [ ] (선택) '생산과비용', '노동시장·실업' 주제의 어울리지 않는 사진 바꾸기.
 - [ ] (선택) 활동 소개의 팀 소개 다듬기.
+- [x] (2026-12-22) 사이트를 GitHub Pages로 옮김. AI 도우미 페이지의 '설치 파일 받기' 버튼이 Claude 밖에서도 `sm-ai-extension.zip`을 바로 내려받도록 고침(`helper.html`, `css/site.css`의 `[hidden]` 규칙).
 
-## 이어서 작업하는 방법 (김현성)
+## 함께 작업하는 방법 (2026-12-22부터 GitHub)
 
-1. 이 압축 파일을 풀고, 풀린 `sm-site` 폴더를 VS Code에서 엽니다.
-2. Claude Code에게 "HANDOFF.md 읽고 이 사이트 이어서 작업해줘"라고 말한 뒤, 고칠 내용을 말합니다.
-3. 화면 확인: `index.html`을 브라우저로 열면 바로 볼 수 있습니다. Claude에게 사이트로 올려 달라고 하면 김현성 계정에 링크가 하나 생깁니다.
-4. 고친 내용을 최찬규에게 보낼 때: 바뀐 파일(또는 폴더 전체를 다시 압축한 파일)을 공유 드라이브 폴더 'S.M 사이트 원본 (2026-12-21)'에 올리고 어느 파일을 고쳤는지 알려 줍니다.
+원본은 GitHub 저장소 `we-are-die/sm-site` 하나입니다. 구글 드라이브의 'S.M 사이트 원본 (2026-12-21)' 폴더와 zip 파일은 예전 사본이므로 더 고치지 않습니다.
+
+처음 한 번:
+1. GitHub 계정을 만들고 **Settings → Emails**에서 **Keep my email addresses private**와 **Block command line pushes that expose my email**를 켭니다. 켜지 않으면 실제 이메일이 공개 기록에 남습니다.
+2. 조직 we-are-die의 초대(메일 또는 github.com 알림)를 수락합니다.
+3. GitHub Desktop을 설치하고 로그인합니다. **Settings → Git**의 Email이 `…@users.noreply.github.com` 주소인지 확인합니다.
+4. **File → Clone repository**에서 `we-are-die/sm-site`를 고릅니다. 이 폴더가 작업 폴더입니다. 클라우드 동기화 폴더(iCloud의 '문서'·'데스크탑', 구글 드라이브) 밖에 두는 것이 안전합니다.
+
+고칠 때마다:
+1. GitHub Desktop에서 **Fetch origin**을 누르고, **Pull origin**이 보이면 누릅니다. 상대가 올린 최신 내용을 먼저 받습니다.
+2. 작업 폴더를 VS Code에서 열고 Claude Code에게 "HANDOFF.md 읽고 이어서 작업해줘"라고 말한 뒤 고칠 내용을 말합니다.
+3. `index.html`을 브라우저로 열어 확인합니다.
+4. GitHub Desktop 왼쪽 아래 **Summary**에 고친 내용을 짧게 쓰고 **Commit to main**을 누릅니다.
+5. **Push origin**을 누릅니다. 1~2분 뒤 사이트 주소에 반영됩니다.
 
 주의할 점:
-- 두 사람이 같은 파일을 동시에 고치면 한쪽 내용이 사라질 수 있습니다. 고치기 전에 어느 페이지를 맡을지 나눠 정합니다. 예를 들어 김현성은 카드뉴스, 최찬규는 홈과 활동 소개를 맡습니다.
-- 받은 파일을 덮어쓰기 전에 원래 파일을 따로 보관해 둡니다.
-- 최찬규 계정의 사이트는 공개 상태입니다. 올리는 내용은 링크를 가진 모든 사람에게 보입니다.
+- 두 사람이 같은 파일을 동시에 고치면 나중에 올리는 쪽에 충돌이 납니다. 내용이 사라지지는 않지만 정리가 번거로우므로 맡을 페이지를 나눠 정합니다. 예를 들어 김현성은 카드뉴스, 최찬규는 홈과 활동 소개를 맡습니다.
+- 저장소와 사이트는 모두 공개 상태입니다. API 키, 이메일, 전화번호 같은 개인 정보는 파일에 넣지 않습니다.
+- 잘못 올린 경우에도 GitHub Desktop의 **History** 탭에서 이전 상태로 되돌릴 수 있습니다.

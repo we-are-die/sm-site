@@ -1,4 +1,193 @@
-// 홈 화면: 목초지 실험 + 죄수의 딜레마
+// 홈 화면: 첫 화면 인트로 + 목초지 실험 + 죄수의 딜레마
+
+// 첫 화면 인트로
+//   .intro 구역을 스크롤한 정도(0~1)를 재서, 구간마다 CSS 변수를 0→1로 바꾼다.
+//   구간 [시작, 끝]을 바꾸면 장면이 나오는 때가 달라진다. 실제 움직임은 css/home.css.
+(function intro() {
+  const box = document.querySelector("[data-intro]");
+  if (!box) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.getElementById("photo-credits")?.remove();  // 사진을 안 보여 주므로 출처도 뺀다
+    return;
+  }
+
+  // ---- 쏟아지는 신문 사진 ----
+  //   img/photos/credits.js의 사진 가운데 몇 장을 골라, 화면을 격자로 나눈 칸마다 한 장씩 흩어 놓는다.
+  //   늘 같은 배치가 나오도록 고정된 씨앗으로 섞는다.
+  (function clips() {
+    const holder = box.querySelector("[data-clips]");
+    const all = Object.values(window.PHOTOS || {}).flat();
+    if (!holder || !all.length) return;
+    const narrow = innerWidth <= 700;
+    const [COLS, ROWS] = narrow ? [3, 5] : [6, 4];
+    const COUNT = narrow ? 14 : 24;
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pick = all.map(p => [rand(), p]).sort((a, b) => a[0] - b[0]).slice(0, COUNT).map(x => x[1]);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    holder.innerHTML = pick.map((p, i) => {
+      const col = i % COLS, row = Math.floor(i / COLS) % ROWS;
+      const x = (col + 0.5 + (rand() - 0.5) * 0.7) / COLS * 100;
+      const y = (row + 0.5 + (rand() - 0.5) * 0.7) / ROWS * 100;
+      // 가운데에서 바깥쪽으로 날아갈 방향과 거리
+      const dx = x - 50, dy = y - 50, len = Math.hypot(dx, dy) || 1;
+      const far = 70 + rand() * 30;
+      const r = (rand() - 0.5) * 24;
+      const style = [
+        `--x:${x.toFixed(1)}%`, `--y:${y.toFixed(1)}%`,
+        `--r:${r.toFixed(1)}deg`, `--r0:${(r + (rand() - 0.5) * 120).toFixed(0)}deg`,
+        `--spin:${((rand() - 0.5) * 80).toFixed(0)}deg`,
+        `--bx:${(dx / len * far).toFixed(1)}vmax`, `--by:${(dy / len * far).toFixed(1)}vmax`,
+        `--delay:${(rand() * 1.6).toFixed(2)}s`,
+        `z-index:${1 + Math.floor(rand() * COUNT)}`,
+      ].join(";");
+      const src = p.src.replace("img/photos/", "img/photos/thumbs/");
+      return `<div class="clip" style="${style}"><div class="clip-in"><figure>` +
+        `<img src="${esc(src)}" alt="" decoding="async"><figcaption>▲ ${esc(p.alt)}</figcaption></figure></div></div>`;
+    }).join("");
+
+    // 출처 목록: 쏟아지는 사진 + 장면 2 신문에 실린 사진
+    const bySrc = Object.fromEntries(all.map(p => [p.src, p]));
+    const sheetPhotos = [...document.querySelectorAll("img[data-credit]")].map(img => bySrc[img.dataset.credit]).filter(Boolean);
+    const used = [...new Set([...sheetPhotos, ...pick])];
+    const list = document.querySelector("[data-credits]");
+    if (list) list.innerHTML = used.map(p =>
+      `<li>${esc(p.alt)} · ${esc(p.by)} · <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.license)}</a></li>`).join("");
+  })();
+
+  const STEPS = {
+    // 장면 1 → 2
+    bg:   [0.00, 1.00],  // 배경 신문이 느리게 밀림 (패럴랙스)
+    hint: [0.00, 0.05],  // "아래로 스크롤" 사라짐
+    blow: [0.03, 0.24],  // 사진들이 바깥으로 흩어짐
+    m:    [0.05, 0.22],  // 제목 띠가 위로 빠짐
+    s:    [0.14, 0.38],  // 왼쪽 신문(질서)이 날아옴
+    s2:   [0.20, 0.44],  // 오른쪽 신문(붕괴)이 날아옴
+    t:    [0.30, 0.46],  // 헤드라인이 떠오름
+    d:    [0.34, 0.54],  // 그래프 첫 선
+    d2:   [0.42, 0.60],  // 두 번째 선과 만나는 점
+    // 장면 2 → 3
+    k:    [0.64, 0.80],  // 아래에서 먹색이 차오름
+    q:    [0.72, 0.86],  // 질문과 두 색 막대
+    w:    [0.82, 0.94],  // '차이'에 형광펜
+  };
+  // 오른쪽 점 세 개: 이 진행도를 넘으면 다음 장면
+  const SCENES = [0.14, 0.64];
+  // 관성: 매 프레임 목표의 이만큼씩 따라간다 (1이면 관성 없음)
+  const FOLLOW = 0.16;
+
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  const ease = x => 1 - Math.pow(1 - x, 3);
+  const stage = box.firstElementChild;
+  let shown = null, running = false;
+
+  function target() {
+    const r = box.getBoundingClientRect();
+    const stickTop = parseFloat(getComputedStyle(stage).top) || 0;  // 메뉴 높이(64px) 아래에 붙음
+    return clamp01((stickTop - r.top) / Math.max(1, r.height - stage.offsetHeight));
+  }
+
+  function paint(p) {
+    for (const [name, [a, b]] of Object.entries(STEPS)) {
+      box.style.setProperty("--" + name, ease(clamp01((p - a) / (b - a))).toFixed(4));
+    }
+    box.dataset.scene = 1 + SCENES.filter(x => p >= x).length;
+  }
+
+  function frame() {
+    const goal = target();
+    shown += (goal - shown) * FOLLOW;
+    if (Math.abs(goal - shown) < 0.0005) shown = goal;
+    paint(shown);
+    running = shown !== goal;
+    if (running) requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+
+  shown = target();          // 처음에는 관성 없이 바로 맞춘다 (새로고침해서 중간에 있어도)
+  if (shown > 0.02) box.classList.add("no-pour");  // 중간에서 열었으면 사진이 떨어지는 장면은 건너뛴다
+  paint(shown);
+  addEventListener("scroll", wake, { passive: true });
+  addEventListener("resize", wake);
+
+  // ---- 스페이스바로 한 장면씩 천천히 넘기기 ----
+  //   인트로 안에서 스페이스(뒤로는 Shift+스페이스)를 누르면 브라우저의 한 화면 점프 대신
+  //   다음 멈춤 지점까지 STEP_MS 동안 천천히 스크롤한다. 마지막 멈춤은 다음 구역(두 장면)의 시작.
+  const STOPS = [0, 0.60, 0.95, "next"];  // 사진 더미 → 신문 두 장 → 질문과 형광펜 → 다음 구역
+  const STEP_MS = 1400;
+  const easeInOut = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  let anim = null;  // { to, stop }
+
+  function stopY(stop) {
+    const stickTop = parseFloat(getComputedStyle(stage).top) || 0;
+    const boxTop = box.getBoundingClientRect().top + scrollY - stickTop;
+    const run = box.offsetHeight - stage.offsetHeight;
+    return Math.round(stop === "next" ? boxTop + box.offsetHeight : boxTop + stop * run);
+  }
+
+  function glide(to, done) {
+    const from = scrollY, start = performance.now();
+    const me = anim = { to };
+    (function tick(now) {
+      if (anim !== me) return;
+      const x = Math.min(1, (now - start) / STEP_MS);
+      scrollTo({ top: from + (to - from) * easeInOut(x), behavior: "instant" });
+      if (x < 1) requestAnimationFrame(tick); else { anim = null; done?.(); }
+    })(start);
+  }
+
+  addEventListener("keydown", e => {
+    if (e.key !== " " && e.code !== "Space") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // 버튼·입력칸에서 누른 스페이스는 원래대로 (버튼 누르기, 글자 입력)
+    if (e.target.closest?.("input, textarea, select, button, a, [contenteditable], summary")) return;
+
+    const now = anim ? anim.to : scrollY;           // 넘어가는 중에 또 누르면 그다음 장면으로
+    const ys = STOPS.map(stopY);
+    const back = e.shiftKey;
+    if (!back && now >= ys[ys.length - 1] - 2) return;  // 인트로를 지났으면 브라우저 기본 동작
+    if (back && (now <= ys[0] + 2 || now > ys[ys.length - 1] + 2)) return;
+
+    const next = back
+      ? [...ys].reverse().find(y => y < now - 2)
+      : ys.find(y => y > now + 2);
+    if (next === undefined) return;
+    e.preventDefault();
+    glide(next);
+  });
+  // 넘어가는 중에 휠·터치로 직접 스크롤하면 바로 멈춘다
+  for (const t of ["wheel", "touchstart", "mousedown"]) addEventListener(t, () => { anim = null; }, { passive: true });
+
+  // ---- 자동 넘김 ----
+  //   맨 위에서 페이지를 열면 장면마다 HOLD_MS만큼 머문 뒤 저절로 다음 멈춤 지점으로 넘어간다.
+  //   첫 장면은 사진이 다 떨어진 뒤(POUR_MS)부터 머문다. 마지막에는 다음 구역까지 내려가고 멈춘다.
+  //   보는 사람이 휠·터치·클릭·키보드를 건드리면 그 순간 자동 넘김은 끝난다. 끄려면 AUTO = false.
+  const AUTO = true;
+  const HOLD_MS = 1200;
+  const POUR_MS = 2600;  // 사진 떨어지는 시간: 가장 늦은 사진 1.6초 + 떨어지는 동안 0.95초
+  let autoTimer = 0, autoOn = false;
+
+  function stopAuto() {
+    if (!autoOn) return;
+    autoOn = false;
+    clearTimeout(autoTimer);
+    anim = null;
+  }
+  function autoFrom(i) {
+    if (!autoOn || i >= STOPS.length) { autoOn = false; return; }
+    autoTimer = setTimeout(() => {
+      if (!autoOn) return;
+      glide(stopY(STOPS[i]), () => autoFrom(i + 1));
+    }, HOLD_MS);
+  }
+  if (AUTO && shown <= 0.02) {
+    autoOn = true;
+    autoTimer = setTimeout(() => autoFrom(1), POUR_MS);  // 사진이 다 떨어진 뒤부터 첫 장면이 HOLD_MS 머문다
+    for (const t of ["wheel", "touchstart", "mousedown", "keydown"]) addEventListener(t, stopAuto, { passive: true, capture: true });
+  }
+})();
+
 // 목초지 모형 (단순화)
 //   풀 최대치 100. 양 한 마리가 풀 1을 먹고 돈 1을 번다.
 //   풀이 모자라면 양 수에 비례해서 나눠 먹는다.
@@ -12,6 +201,72 @@
   let st;
 
   const r1 = n => Math.round(n * 10) / 10;
+
+  // ---- 들판의 양: 풀어 놓은 수만큼 양이 들판에 나타나 좌우로 살살 흔들린다 ----
+  //   자리 36칸(9열 x 4줄)을 섞어 두고, 3칸마다 한 칸은 '내 양' 자리, 나머지는 다른 목동들 양 자리.
+  const flockBox = $("[data-flock]");
+  const SHEEP_SVG = '<svg viewBox="0 0 46 34"><g stroke="#2b2620" stroke-width="2.6" stroke-linecap="round"><path d="M15 23v9M21 24v8M29 24v8M34 23v9"/></g>' +
+    '<g class="wool"><circle cx="15" cy="17" r="7"/><circle cx="22" cy="12.5" r="8"/><circle cx="30" cy="13.5" r="7.5"/><circle cx="35" cy="19" r="6"/><circle cx="23" cy="20" r="8.5"/><circle cx="13.5" cy="21" r="5.5"/></g>' +
+    '<ellipse cx="8" cy="15" rx="5.2" ry="6.4" fill="#2b2620"/><ellipse cx="5" cy="10.5" rx="2.6" ry="1.4" fill="#2b2620" transform="rotate(-25 5 10.5)"/><circle cx="6.4" cy="14" r="1.1" fill="#fffdf7"/></svg>';
+  const slots = (() => {
+    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const cells = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++)
+      cells.push({ x: 2 + (c + 0.15 + rnd() * 0.7) * 10, y: 14 + (r + 0.1 + rnd() * 0.6) * 19, flip: rnd() < .5, delay: -rnd() * 3, speed: 2.2 + rnd() * 1.4 });
+    for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+    return { mine: cells.filter((_, i) => i % 3 === 0), other: cells.filter((_, i) => i % 3 !== 0) };
+  })();
+  const herd = { mine: [], other: [] };
+
+  // ---- 풀밭: 풀 덩어리 여러 개로 덮어 두고, 풀이 줄면 양 가까운 곳부터 파먹혀 흙이 드러난다 ----
+  //   다시 자라면 마지막에 먹힌 덩어리부터 돌아온다.
+  const grassBox = $("[data-grass]");
+  const tufts = (() => {
+    let seed = 29; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const COLS = 30, ROWS = 10, spots = [...slots.mine, ...slots.other], list = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const x = (c + 0.5 + (rnd() - .5) * .6) / COLS * 100, y = (r + 0.5 + (rnd() - .5) * .6) / ROWS * 100;
+      const near = Math.min(...spots.map(s => Math.hypot((s.x - x) * 1.6, s.y - y)));  // 들판이 가로로 길어서 x를 늘려 잰다
+      const el = document.createElement("i");
+      const w = 5 + rnd() * 2.5;
+      el.style.cssText = `left:${x}%;top:${y}%;width:${w}%;--rot:${Math.round(rnd() * 360)}deg;--d:${(rnd() * .5).toFixed(2)}s;` +
+        `border-radius:${40 + rnd() * 20}% ${40 + rnd() * 20}% ${40 + rnd() * 20}% ${40 + rnd() * 20}%`;
+      list.push({ el, order: near + rnd() * 12 });
+    }
+    list.sort((a, b) => a.order - b.order);   // 앞쪽일수록 먼저 먹힌다
+    list.slice().reverse().forEach(t => grassBox.append(t.el));
+    return list.map(t => t.el);
+  })();
+  function drawGrass() {
+    const eaten = Math.round(tufts.length * (1 - st.grass / MAX));
+    tufts.forEach((el, i) => el.classList.toggle("eaten", i < eaten));
+    grassBox.style.filter = `saturate(${0.45 + 0.55 * st.grass / MAX})`;
+  }
+  function placeSheep(kind, n) {
+    const list = herd[kind];
+    while (list.length < n && list.length < slots[kind].length) {
+      const c = slots[kind][list.length], el = document.createElement("div");
+      el.className = "sheep " + kind;
+      el.style.cssText = `left:${c.x}%;top:${c.y}%;z-index:${Math.round(c.y)};--dl:${c.delay}s;--sp:${c.speed}s`;
+      el.innerHTML = `<div class="sheep-body${c.flip ? " flip" : ""}">${SHEEP_SVG}</div>`;
+      flockBox.append(el); list.push(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
+    }
+    while (list.length > n) {
+      const el = list.pop(); el.classList.remove("in");
+      setTimeout(() => el.remove(), 350);
+    }
+  }
+  function drawFlock() {
+    const mine = Number(slider.value);
+    const other = (st.mode === "rule" && !st.broken ? PROMISE : GREEDY) * 3;
+    const gone = st.over && st.grass === 0;
+    placeSheep("mine", gone ? 0 : mine);
+    placeSheep("other", gone ? 0 : other);
+    flockBox.classList.toggle("hungry", st.grass < 30);
+    $("[data-k-mine]").textContent = mine;
+    $("[data-k-other]").textContent = other;
+  }
 
   function reset() {
     st = { year: 0, grass: MAX, mine: 0, all: 0, broken: false, over: false, mode: st ? st.mode : "free" };
@@ -34,10 +289,9 @@
     $("[data-left]").textContent = r1(st.grass);
     $("[data-mine]").textContent = r1(st.mine);
     $("[data-all]").textContent = r1(st.all);
-    const grass = $("[data-grass]");
-    grass.style.height = (st.grass / MAX * 100) + "%";
-    grass.style.filter = `saturate(${0.3 + 0.7 * st.grass / MAX})`;
+    drawGrass();
     $("[data-sheep-out]").textContent = slider.value;
+    drawFlock();
   }
 
   function step() {
@@ -120,4 +374,41 @@
     show(btn.dataset.other);
   }));
   show("silent");
+})();
+
+/* ---------- 인트로 아래: 화면에 들어오면 떠오르기 ----------
+   [data-reveal]이 화면에 들어오면 .in을 붙인다(css/home.css). JS가 없거나 움직임 줄이기면 처음부터 다 보인다.
+   [data-count] 안의 b[data-to]는 숫자가 data-from(없으면 0)에서 data-to까지 바뀐다. */
+(function reveal() {
+  const items = document.querySelectorAll("[data-reveal]");
+  if (!items.length || !("IntersectionObserver" in window)) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.classList.add("reveal-on");
+
+  const fmt = n => Math.round(n).toLocaleString("ko-KR");
+  const counters = [...document.querySelectorAll("[data-count] b[data-to]")];
+  counters.forEach(b => { b.textContent = fmt(+(b.dataset.from || 0)); });
+
+  function count(b, delay, ms) {
+    const from = +(b.dataset.from || 0), to = +b.dataset.to;
+    const t0 = performance.now() + delay;
+    const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    (function tick(now) {
+      const x = Math.min(1, Math.max(0, (now - t0) / ms));
+      b.textContent = fmt(from + (to - from) * ease(x));
+      if (x < 1) requestAnimationFrame(tick);
+    })(performance.now());
+  }
+
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+      // 막대(css)와 같은 때에 숫자도 바뀐다
+      e.target.querySelectorAll("[data-count] b[data-to]").forEach(b =>
+        b.dataset.from ? count(b, 1100, 1600) : count(b, 350, 1400));
+    }
+  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.15 });
+  items.forEach(el => io.observe(el));
 })();

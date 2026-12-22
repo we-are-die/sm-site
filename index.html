@@ -7,28 +7,126 @@
   <meta name="claude:search" content="경제학을 공부한 학생 팀이 만든 경제 탐구 사이트의 첫 화면입니다. 같은 이기적인 선택이 시장을 살리기도 하고 공동체를 무너뜨리기도 하는 이유를 묻고, 공유 목초지 실험과 죄수의 딜레마를 직접 해 볼 수 있어요. 크림색 바탕에 노란 형광펜 제목의 교육용 웹사이트입니다.">
   <meta name="description" content="같은 이기적인 선택이 왜 어떤 때는 시장을 살리고, 어떤 때는 공동체를 무너뜨릴까? 드리미학교 3P 창의활동 S.M의 경제 탐구 사이트.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <!-- 첫 화면 신문 헤드라인용 명조체 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
 <main>
 
+  <!-- 1. 첫 화면: 스크롤하면 장면이 넘어가는 인트로 (움직임은 js/home.js의 intro) -->
+  <section class="intro" data-intro aria-label="소개">
+    <div class="intro-stage">
+      <!-- 배경: 커다란 신문 한 면 (제호, 날짜 줄, 단 구분선, 글줄 무늬) -->
+      <div class="intro-bg" aria-hidden="true">
+        <!-- 제호 테두리: 글자 모양을 1px 부풀린 것에서 원래 모양을 빼서 바깥 테두리만 남긴다.
+             (글자에 그냥 테두리선을 그리면 글꼴 조각이 겹친 안쪽 이음매까지 보인다) -->
+        <svg width="0" height="0" style="position:absolute">
+          <filter id="mast-outline" x="-2%" y="-15%" width="104%" height="130%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="fat"/>
+            <feComposite in="fat" in2="SourceAlpha" operator="out" result="ring"/>
+            <feFlood flood-color="#1f1c17" flood-opacity=".22"/>
+            <feComposite in2="ring" operator="in"/>
+          </filter>
+        </svg>
+        <div class="bg-mast">Selfish Market</div>
+        <div class="bg-dateline"><span>S.M</span><span>2026-2 드리미학교 3P 창의활동</span><span>김현성 · 최찬규</span></div>
+        <div class="bg-columns"></div>
+      </div>
+      <!-- 장면 1: 신문 사진처럼 쏟아지는 사진들 (js/home.js가 채운다. 사진 출처는 맨 아래 #photo-credits) -->
+      <div class="intro-clips" data-clips aria-hidden="true"></div>
+      <div class="intro-title">
+        <p class="intro-kicker">S.M · Selfish Market</p>
+        <h1>같은 <span class="hl">이기적인 선택</span>이</h1>
+      </div>
+
+      <!-- 장면 2: 두 장의 신문 1면. 본문 자리는 지어낸 기사 대신 회색 줄로만 표현한다 -->
+      <div class="sheets">
+        <article class="sheet order">
+          <header class="sheet-mast" aria-hidden="true"><span>Selfish Market</span><span>질서</span></header>
+          <h2 class="sheet-head">시장을<br>살리기도 하고</h2>
+          <div class="sheet-body" aria-hidden="true">
+            <figure class="sheet-photo">
+              <img src="img/photos/thumbs/welfare-2.jpg" alt="" data-credit="img/photos/welfare-2.jpg">
+              <figcaption>▲ 북적이는 야외 시장</figcaption>
+            </figure>
+            <div class="sheet-side">
+              <!-- 수요(내려가는 선)와 공급(올라가는 선)이 만나 가격이 맞춰지는 그림 -->
+              <svg class="intro-fig" viewBox="0 0 200 140">
+                <path class="axis" d="M20 10 V125 H190"/>
+                <path class="draw" pathLength="1" d="M30 22 L180 118"/>
+                <path class="draw late" pathLength="1" d="M30 118 L180 22"/>
+                <circle class="meet" cx="105" cy="70" r="7"/>
+              </svg>
+              <div class="sheet-lines"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </article>
+        <article class="sheet collapse">
+          <header class="sheet-mast" aria-hidden="true"><span>Selfish Market</span><span>붕괴</span></header>
+          <h2 class="sheet-head">공동체를<br>무너뜨리기도 합니다</h2>
+          <div class="sheet-body" aria-hidden="true">
+            <figure class="sheet-photo">
+              <img src="img/photos/thumbs/market-failure-2.jpg" alt="" data-credit="img/photos/market-failure-2.jpg">
+              <figcaption>▲ 그물을 단 고기잡이배</figcaption>
+            </figure>
+            <div class="sheet-side">
+              <!-- 함께 쓰는 자원이 해마다 줄어드는 그림 -->
+              <svg class="intro-fig" viewBox="0 0 200 140">
+                <path class="axis" d="M20 10 V125 H190"/>
+                <path class="draw" pathLength="1" d="M28 24 C70 26 92 36 112 60 S150 118 184 121"/>
+                <circle class="meet" cx="184" cy="121" r="6"/>
+              </svg>
+              <div class="sheet-lines"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 장면 3: 아래에서 먹색이 차오르고 질문이 나온다 -->
+      <div class="intro-ink" aria-hidden="true"></div>
+      <div class="intro-q">
+        <p class="intro-q-kicker">S.M의 탐구 질문</p>
+        <h2>무엇이 이 <span class="sweep">차이</span>를<br>만들까요?</h2>
+        <div class="intro-bar" aria-hidden="true"><span></span><span></span></div>
+        <p class="intro-q-sub">아래 두 장면에서 함께 찾아봅니다.</p>
+      </div>
+
+      <a class="intro-credit" href="#photo-credits">사진: 위키미디어 공용 · 출처 보기</a>
+      <div class="intro-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="intro-hint" aria-hidden="true">아래로 스크롤<span>↓</span></div>
+    </div>
+  </section>
+
   <!-- 2. 두 장면 -->
-  <section>
+  <section class="news">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="news-kicker" data-reveal><b>2면</b><span>두 장면</span><em>Selfish Market</em></div>
+      <div class="sec-head" data-reveal>
         <h2>두 장면을 나란히 놓아 보면</h2>
         <p class="muted">둘 다 등장인물은 자기 이익만 생각해요. 그런데 결과는 완전히 다릅니다.</p>
       </div>
       <div class="scenes">
-        <article class="scene order">
+        <article class="scene order" data-reveal>
           <div class="scene-tag">장면 1 · 동네 아이스크림 가게</div>
+          <figure class="scene-photo">
+            <img src="img/photos/thumbs/behavioral-3.jpg" data-credit="img/photos/behavioral-3.jpg" alt="" loading="lazy">
+            <figcaption>▲ 동네 상점 진열창 (자료 사진)</figcaption>
+          </figure>
           <h3>주인은 돈을 벌려고 팔고,<br>손님은 먹고 싶어서 산다</h3>
           <p>아무도 "이 동네엔 아이스크림이 몇 개 필요하다"고 정해 주지 않아요. 그런데도 더운 날엔 가격이 오르고, 가게는 더 만들고, 손님은 원하는 만큼 사 먹습니다. 각자 자기 이익을 따랐을 뿐인데 거래가 저절로 맞춰지죠.</p>
           <p class="scene-end">애덤 스미스는 이것을 <strong>보이지 않는 손</strong>이라고 불렀어요.</p>
         </article>
-        <article class="scene collapse">
+        <article class="scene collapse" data-reveal style="--i:1">
           <div class="scene-tag">장면 2 · 아프리카 초원의 검정코뿔소</div>
+          <figure class="scene-stat" data-count>
+            <div class="stat-row"><span>1970년</span><i style="--w:1"></i><b data-to="65000">65,000</b></div>
+            <div class="stat-row low"><span>가장 적을 때</span><i style="--w:.0385"></i><b data-to="2500" data-from="65000">2,500</b></div>
+            <figcaption>▲ 검정코뿔소 수 (마리, 약) · 아래 본문의 숫자를 그림으로 옮김</figcaption>
+          </figure>
           <h3>뿔을 팔면 큰돈이 되고,<br>코뿔소는 아무의 것도 아니다</h3>
           <p>검정코뿔소는 1970년 약 6만 5천 마리에서 2,500마리까지 줄었어요. 뿔은 암시장에서 비싸게 팔리는데, 코뿔소는 공장에서 새로 만들 수 없습니다. 줄어들수록 값은 더 오르고, 사냥은 더 심해졌어요.</p>
           <p class="scene-end">누구나 쓸 수 있지만 누구도 책임지지 않는 자원은 <strong>공유지의 비극</strong>을 맞습니다.</p>
@@ -39,10 +137,13 @@
   </section>
 
   <!-- 3. 차이를 만드는 것 -->
-  <section class="band">
+  <section class="band news">
+    <div class="wrap">
+      <div class="news-kicker" data-reveal><b>3면</b><span>해설</span><em>Selfish Market</em></div>
+    </div>
     <div class="wrap split">
       <div>
-        <h2>차이는 <span class="hl">이익과 비용이<br>누구에게 가는가</span>에 있어요</h2>
+        <h2 data-reveal>차이는 <span class="hl">이익과 비용이<br>누구에게 가는가</span>에 있어요</h2>
       </div>
       <div class="read">
         <p>아이스크림 가게에서는 내가 얻는 이익과 내가 치르는 비용이 모두 나에게 돌아와요. 가격이 그 둘을 정확히 알려 주니, 각자 계산만 잘해도 시장 전체가 잘 돌아갑니다.</p>
@@ -50,17 +151,54 @@
         <p>사람이 원래 나빠서가 아니에요. <span class="hl">주어진 동기(유인)가 그렇게 행동하게 만드는 것</span>입니다. 경제학에서는 이렇게 내 행동의 비용이 남에게 넘어가는 것을 <a href="dictionary.html#외부효과">외부효과</a>라고 불러요.</p>
       </div>
     </div>
+    <div class="wrap">
+      <div class="ledger" data-reveal>
+        <p class="ledger-key"><span class="k-gain">초록 칸</span> 자원을 써서 얻는 이익 <span class="k-cost">빨간 칸</span> 자원이 줄어서 생기는 손해</p>
+        <div class="ledger-cards">
+          <article class="ledger-card order">
+            <p class="ledger-tag">아이스크림 가게</p>
+            <h3>이익도 손해도 다 내 몫</h3>
+            <div class="ledger-people">
+              <div class="who me"><span class="face">나</span>
+                <div class="blocks gain"><u></u><u></u><u></u><u></u></div>
+                <div class="blocks cost"><u></u><u></u><u></u><u></u></div>
+              </div>
+            </div>
+            <p class="ledger-note">손해 4칸을 모두 내가 떠안습니다.</p>
+            <p class="ledger-calc">내가 따지는 것: <span class="blocks gain"><u></u><u></u><u></u><u></u></span> 와 <span class="blocks cost"><u></u><u></u><u></u><u></u></span></p>
+            <p class="ledger-end">이익과 손해를 똑같이 느끼니 <b>필요한 만큼만</b> 씁니다.</p>
+          </article>
+          <article class="ledger-card collapse">
+            <p class="ledger-tag">공동 목초지 (목동 4명)</p>
+            <h3>이익은 내 몫, 손해는 4명이 나눔</h3>
+            <div class="ledger-people">
+              <div class="who me"><span class="face">나</span>
+                <div class="blocks gain"><u></u><u></u><u></u><u></u></div>
+                <div class="blocks cost"><u></u><u class=ghost></u><u class=ghost></u><u class=ghost></u></div>
+              </div>
+              <div class="who"><span class="face">이웃</span><div class="blocks gain"></div><div class="blocks cost"><u class="pass"></u></div></div>
+              <div class="who"><span class="face">이웃</span><div class="blocks gain"></div><div class="blocks cost"><u class="pass"></u></div></div>
+              <div class="who"><span class="face">이웃</span><div class="blocks gain"></div><div class="blocks cost"><u class="pass"></u></div></div>
+            </div>
+            <p class="ledger-note">내 손해 4칸 중 3칸은 이웃들이 1칸씩 떠안습니다.</p>
+            <p class="ledger-calc">내가 따지는 것: <span class="blocks gain"><u></u><u></u><u></u><u></u></span> 와 <span class="blocks cost"><u></u></span></p>
+            <p class="ledger-end">많이 쓸수록 나만 이득입니다. 그런데 <b>네 명 모두 이렇게 계산하면</b> 풀밭이 사라집니다.</p>
+          </article>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- 4. 목초지 실험 -->
-  <section id="pasture">
+  <section id="pasture" class="news">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="news-kicker" data-reveal><b>4면</b><span>직접 해 보기</span><em>Selfish Market</em></div>
+      <div class="sec-head" data-reveal>
         <h2>직접 해 보기: 마을 공동 목초지</h2>
         <p class="muted">당신은 목동 네 명 중 한 명이에요. 해마다 양을 몇 마리 풀어 놓을지 정하세요. 양 한 마리가 풀 1만큼을 먹고, 그만큼 돈을 벌어요. 풀은 남은 만큼 해마다 다시 자랍니다. 12년을 버텨 보세요.</p>
       </div>
 
-      <div class="game" data-game>
+      <div class="game" data-game data-reveal>
         <div class="game-modes" role="radiogroup" aria-label="마을의 규칙">
           <button class="mode" role="radio" aria-checked="true" data-mode="free">
             <strong>규칙 없음</strong>
@@ -73,7 +211,11 @@
         </div>
 
         <div class="game-board">
-          <div class="field" aria-hidden="true"><div class="grass" data-grass></div></div>
+          <div class="field" aria-hidden="true">
+            <div class="grass" data-grass></div>
+            <div class="flock" data-flock></div>
+            <p class="flock-key"><span class="k-mine">내 양 <b data-k-mine>3</b></span><span class="k-other">다른 목동들의 양 <b data-k-other>24</b></span></p>
+          </div>
           <div class="stats">
             <div><span class="muted small">올해</span><b data-year>1년째</b></div>
             <div><span class="muted small">남은 풀</span><b data-left>100</b></div>
@@ -99,13 +241,14 @@
   </section>
 
   <!-- 5. 죄수의 딜레마 -->
-  <section class="band">
+  <section class="band news">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="news-kicker" data-reveal><b>5면</b><span>직접 해 보기</span><em>Selfish Market</em></div>
+      <div class="sec-head" data-reveal>
         <h2>왜 약속을 안 지킬까: 죄수의 딜레마</h2>
         <p class="muted">두 공범이 따로 잡혀 조사를 받아요. 서로 말을 맞출 수 없습니다. 상대가 어떻게 할지 골라 보고, 나에게 무엇이 유리한지 확인해 보세요.</p>
       </div>
-      <div class="pd">
+      <div class="pd" data-reveal>
         <div class="pd-pick" role="radiogroup" aria-label="상대 공범의 선택">
           <span class="small muted">상대가 만약</span>
           <button class="pick" role="radio" aria-checked="true" data-other="silent">입을 다문다면</button>
@@ -131,13 +274,14 @@
   </section>
 
   <!-- 6. 탐구질문 -->
-  <section class="dark">
+  <section class="dark news">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="news-kicker" data-reveal><b>6면</b><span>탐구질문</span><em>Selfish Market</em></div>
+      <div class="sec-head" data-reveal>
         <h2>그렇다면 규칙이 없는 곳에서<br>사람들은 어떻게 질서를 만들까?</h2>
         <p class="lead">우리 팀의 탐구질문이에요. 지금까지 읽은 책에서 찾은 실마리는 이렇습니다.</p>
       </div>
-      <div class="clues">
+      <div class="clues" data-reveal>
         <div>
           <h3>가격과 재산권</h3>
           <p>주인이 분명하면 아끼는 사람이 이익을 봐요. 시장이 잘 돌아가려면 정부가 재산권과 법을 지켜 줘야 합니다.</p>
@@ -164,12 +308,13 @@
   </section>
 
   <!-- 7. 사이트 둘러보기 -->
-  <section>
+  <section class="news">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="news-kicker" data-reveal><b>7면</b><span>안내</span><em>Selfish Market</em></div>
+      <div class="sec-head" data-reveal>
         <h2>이 사이트에서 할 수 있는 것</h2>
       </div>
-      <div class="routes">
+      <div class="routes" data-reveal>
         <a class="route" href="dictionary.html">
           <h3>경제용어 사전</h3>
           <p>경제 용어 400여 개를 미시·거시로 나눠, 정의와 그래프, 실제 사례, 판단 기준까지 차례로 풀었어요.</p>
@@ -185,8 +330,11 @@
   </section>
 
   <!-- 8. 크리스천의 눈 -->
-  <section class="band">
-    <div class="wrap split">
+  <section class="band news">
+    <div class="wrap">
+      <div class="news-kicker" data-reveal><b>8면</b><span>생각</span><em>Selfish Market</em></div>
+    </div>
+    <div class="wrap split" data-reveal>
       <div>
         <h2>크리스천으로서<br><span class="hl">돈을 바라보는 눈</span></h2>
       </div>
@@ -198,8 +346,20 @@
     </div>
   </section>
 
+  <!-- 첫 화면 사진 출처 -->
+  <section class="photo-credits" id="photo-credits">
+    <div class="wrap">
+      <details>
+        <summary>첫 화면 사진 출처</summary>
+        <p class="small muted">모두 위키미디어 공용(Wikimedia Commons)의 자유 이용 사진입니다. 첫 화면에서는 크기를 줄이고 흑백으로 보여 줍니다.</p>
+        <ol class="small" data-credits></ol>
+      </details>
+    </div>
+  </section>
+
 </main>
 <script src="js/layout.js"></script>
+<script src="img/photos/credits.js"></script>
 <script src="js/home.js"></script>
 </body>
 </html>
