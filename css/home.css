@@ -496,7 +496,7 @@ body {
 }
 .t-branch[data-branch="silent"] > .t-pick { grid-row: 1 / 3; }
 .t-branch[data-branch="confess"] > .t-pick { grid-row: 3 / 5; }
-.t-pick::before { content: "상대가"; display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.2; }
+.t-pick::before { content: "만약 상대가"; display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.2; }
 .t-pick:hover { background: var(--paper-2); }
 .t-pick[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .t-pick[aria-pressed="true"]::before { color: #cfc6b5; }
@@ -529,6 +529,16 @@ body {
 .pd-tree.done [data-branch="confess"] .t-leaf[data-me="confess"]::before { content: "결국 이렇게 됩니다"; position: absolute; bottom: -12px; left: 12px; background: var(--collapse); color: #fff; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
 .pd-tree.done [data-branch="silent"] .t-leaf[data-me="silent"] { opacity: 1; filter: none; outline: 3px dashed var(--order); outline-offset: 3px; }
 .pd-tree.done [data-branch="silent"] .t-leaf[data-me="silent"]::before { content: "둘에게 가장 좋은 결과"; position: absolute; bottom: -12px; left: 12px; background: var(--order); color: #fff; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+
+/* 두 갈래를 다 본 뒤: 양쪽 '나는 자백' 칸 모두에 '나에게 유리' 표시 */
+.pd-tree.done .t-leaf[data-me="confess"] { opacity: 1; filter: none; border-color: var(--ink); }
+.pd-tree.done .t-leaf[data-me="confess"]::after {
+  content: "나에게 유리"; position: absolute; top: -11px; right: 12px; background: var(--mark); border: 1.5px solid var(--ink);
+  font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px;
+}
+/* 7면 끝: 사전·카드뉴스로 가는 한 줄 */
+.next-links { margin: 28px 0 0; padding-top: 16px; border-top: 1px solid var(--line, rgba(31,28,23,.2)); font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.next-links a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* 사람 그림 + 감옥 창살: free 풀려남 · light 가벼운 벌 · mid 꽤 무거운 벌 · heavy 무거운 벌 */
 .t-scene { display: flex; gap: 10px; }

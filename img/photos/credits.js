@@ -530,3 +530,21 @@ window.PHOTOS = {
   }
  ]
 };
+
+// 첫 화면(홈)에만 쓰는 사진. 출처 목록에 함께 나온다.
+window.HOME_PHOTOS = [
+ {
+  "src": "img/photos/home-fish.jpg",
+  "alt": "물고기로 가득 찬 그물",
+  "by": "David Stanley from Nanaimo, Canada",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Net_Full_of_Fish_(22306589301).jpg"
+ },
+ {
+  "src": "img/photos/home-icecream.jpg",
+  "alt": "아이스크림 진열대",
+  "by": "EquipmentAndConcepts",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Delicious_Gelato_on_display.jpg"
+ }
+];

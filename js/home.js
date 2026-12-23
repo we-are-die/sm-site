@@ -48,7 +48,7 @@
     }).join("");
 
     // 출처 목록: 쏟아지는 사진 + 장면 2 신문에 실린 사진
-    const bySrc = Object.fromEntries(all.map(p => [p.src, p]));
+    const bySrc = Object.fromEntries([...all, ...(window.HOME_PHOTOS || [])].map(p => [p.src, p]));
     const sheetPhotos = [...document.querySelectorAll("img[data-credit]")].map(img => bySrc[img.dataset.credit]).filter(Boolean);
     const used = [...new Set([...sheetPhotos, ...pick])];
     const list = document.querySelector("[data-credits]");
@@ -356,7 +356,7 @@
   const end = document.querySelector("[data-pd-end]");
   const BETTER = { silent: "confess", confess: "confess" };   // 상대가 무엇을 하든 자백이 유리
   const MSG = {
-    silent: "상대가 입을 다문다면, 나는 자백하는 쪽이 유리합니다. 나 혼자 풀려나니까요.",
+    silent: "상대가 침묵한다면, 나는 자백하는 쪽이 유리합니다. 나 혼자 풀려나니까요.",
     confess: "상대가 자백한다면, 나도 자백해야 나 혼자 무거운 벌을 받지 않습니다.",
   };
   const seen = new Set();
