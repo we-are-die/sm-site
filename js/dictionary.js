@@ -96,11 +96,19 @@
   });
 
   // ---------- 용어 화면 ----------
+  // 표지: 용어와 맞는 사진이 있으면 사진(js/photo-map.js), 없으면 신문 제목 같은 글자 표지
+  const PHOTO_BY_SRC = {};
+  Object.values(PHOTOS).forEach(list => list.forEach(p => { PHOTO_BY_SRC[p.src] = p; }));
   function photoFor(x) {
-    const list = PHOTOS[x.cat] || [];
-    if (!list.length) return `<div class="noimg">#${esc(x.cat)}</div>`;
-    let h = 0; for (const ch of x.t) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const p = list[h % list.length];
+    const p = PHOTO_BY_SRC[(window.PHOTO_MAP || {})[x.t]];
+    if (!p) {
+      const f = fieldOf(x);
+      return `<div class="textcover">
+        <p class="tc-kicker"><b><a href="#분야/${f.key}">${esc(f.name)}</a></b><a href="#주제/${encodeURIComponent(x.cat)}">#${esc(x.cat)}</a><em>S.M 경제용어 사전</em></p>
+        <h1 class="tc-head">${esc(x.t)}</h1>
+        <p class="tc-en">${esc(x.en)}${shownAlias(x).length ? ` · 다른 이름: ${shownAlias(x).map(esc).join(", ")}` : ""}</p>
+      </div>`;
+    }
     return `<img src="${esc(p.src)}" alt="${esc(p.alt || x.cat)}" loading="eager">
       <figcaption>사진: ${esc(p.by)} · <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.license)}</a> · 위키미디어 공용</figcaption>`;
   }
@@ -157,6 +165,7 @@
           </div>
         </footer>
       </div>`;
+    $("term").classList.toggle("has-textcover", !!$("term").querySelector(".textcover"));
     $("browse").hidden = true;
     $("term").hidden = false;
     document.title = `${x.t} · 경제용어 사전 · S.M`;

@@ -5,9 +5,10 @@
 // 새 편을 완성하면 cards 배열을 채우면 된다. cards 가 비어 있으면 '제작 중'으로 보인다.
 window.CARDNEWS = [
   // 이미지 카드 (찬규가 캔바에서 만든 PNG를 JPG로 바꿔 img/cards/ 에 넣음)
-  // 모양: { no, tag: "특집", name, def, images: [{ src, alt }] }
+  // 모양: { no, tag: "특집", name, def, see: [사전 용어], images: [{ src, alt }] }
   {
     no: 11, tag: "특집", name: "케이크플레이션",
+    see: ["베블런재", "인플레이션"],   // 카드 아래 '사전에서 보기' 링크
     def: "케이크와 인플레이션의 합성어로, 케이크 가격이 지속적으로 오르는 현상",
     images: [
       { src: "img/cards/cakeflation-1.jpg", alt: "표지. 올해 최고가 케이크는 신라호텔 60만원 케이크. 멈출 줄 모르는 케이크 가격경쟁" },

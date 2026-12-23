@@ -59,6 +59,9 @@
     .card.img { padding: 0; background: #fff; }
     .card.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card.img a { display: block; height: 100%; cursor: zoom-in; }
+    .see { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 0; font-size: 15px; color: var(--ink-2); }
+    .see .tag { color: var(--ink); text-decoration: none; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font-weight: 700; }
+    .see .tag:hover { border-color: var(--ink); }
     .controls { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
     .controls .pos { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 60px; text-align: center; }
 
@@ -143,7 +146,8 @@
         <button class="btn ghost" id="prev" aria-label="이전 카드">←</button>
         <span class="pos" id="pos">1 / ${n}</span>
         <button class="btn ghost" id="next" aria-label="다음 카드">→</button>
-      </div>`;
+      </div>
+      ${(ep.see || []).length ? `<p class="see">이 카드에 나온 개념 ${ep.see.map(t => `<a class="tag" href="dictionary.html#${encodeURIComponent(t)}">${t} →</a>`).join("")}</p>` : ""}`;
 
     const track = document.getElementById("track");
     const cards = [...track.children];
