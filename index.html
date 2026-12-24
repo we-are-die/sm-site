@@ -196,18 +196,31 @@
       <div class="news-kicker" data-reveal><b>4면</b><span>직접 해 보기</span><em>Selfish Market</em></div>
       <div class="sec-head" data-reveal>
         <h2>직접 해 보기: 마을 공동 목초지</h2>
-        <p class="muted">당신은 목동 네 명 중 한 명입니다. 해마다 양을 몇 마리 풀어 놓을지 정하세요. 양 한 마리가 풀 1만큼을 먹고, 그만큼 돈을 법니다. 풀은 남은 만큼 해마다 다시 자랍니다. 12년을 버텨 보세요.</p>
+        <p class="muted">목초지는 양이 풀을 뜯는 풀밭입니다. 이 풀밭은 주인이 따로 없어 목동 네 명이 함께 쓰고, 당신은 그중 한 명입니다. 양을 많이 풀수록 돈을 더 벌지만, 풀이 자라는 것보다 빨리 먹으면 풀밭은 사라집니다.</p>
+        <ol class="game-how">
+          <li><b>규칙 고르기</b> 마을이 풀밭을 어떻게 관리할지 고릅니다.</li>
+          <li><b>양의 수 정하기</b> 한 마리가 해마다 풀 1을 먹고 돈 1을 벌어 줍니다.</li>
+          <li><b>20년 보내기</b> 풀밭을 남기면서 돈을 벌어 보세요.</li>
+        </ol>
       </div>
 
       <div class="game" data-game data-reveal>
         <div class="game-modes" role="radiogroup" aria-label="마을의 규칙">
           <button class="mode" role="radio" aria-checked="true" data-mode="free">
             <strong>규칙 없음</strong>
-            <span>다른 목동들은 해마다 양 8마리씩 풉니다</span>
+            <span>모두 3마리로 시작하지만, 다른 목동들이 해마다 1마리씩 늘립니다</span>
           </button>
-          <button class="mode" role="radio" aria-checked="false" data-mode="rule">
-            <strong>함께 정한 약속</strong>
-            <span>모두 3마리까지만. 서로 지켜보고, 약속을 깨면 다들 알게 됩니다</span>
+          <button class="mode" role="radio" aria-checked="false" data-mode="trust">
+            <strong>말로 한 약속</strong>
+            <span>모두 3마리까지. 내가 어기면 남들도 어기고, 2년을 지켜야 믿음이 돌아옵니다</span>
+          </button>
+          <button class="mode" role="radio" aria-checked="false" data-mode="fine">
+            <strong>지킴이와 벌금</strong>
+            <span>3마리를 넘으면 1마리마다 벌금 2. 지킴이 품삯으로 해마다 0.5씩 냅니다</span>
+          </button>
+          <button class="mode" role="radio" aria-checked="false" data-mode="own">
+            <strong>땅 나누기</strong>
+            <span>풀밭을 넷으로 나눠 각자 주인이 됩니다. 울타리 값 5를 먼저 냅니다</span>
           </button>
         </div>
 
@@ -219,10 +232,16 @@
           </div>
           <div class="stats">
             <div><span class="muted small">올해</span><b data-year>1년째</b></div>
-            <div><span class="muted small">남은 풀</span><b data-left>100</b></div>
+            <div><span class="muted small" data-left-label>남은 풀</span><b data-left>100</b></div>
             <div><span class="muted small">내가 번 돈</span><b data-mine>0</b></div>
-            <div><span class="muted small">마을 전체</span><b data-all>0</b></div>
+            <div><span class="muted small">마을이 번 돈</span><b data-all>0</b></div>
           </div>
+        </div>
+
+        <div class="balance" data-balance>
+          <div><span>올해 먹을 풀</span><i class="eat" data-eat></i><b data-eat-n>12</b></div>
+          <div><span>다시 자랄 풀</span><i class="grow" data-grow></i><b data-grow-n>5</b></div>
+          <p data-verdict></p>
         </div>
 
         <div class="game-controls">
@@ -230,14 +249,23 @@
           <input id="sheep" type="range" min="0" max="10" value="3" data-sheep>
           <div class="game-buttons">
             <button class="btn" data-step>1년 보내기</button>
+            <button class="btn ghost" data-auto>끝까지 보내기</button>
             <button class="btn ghost" data-reset>처음부터</button>
           </div>
         </div>
 
         <p class="game-msg" data-msg aria-live="polite">양의 수를 정하고 "1년 보내기"를 누르세요.</p>
         <ol class="game-log" data-log></ol>
+        <div class="compare">
+          <p><b>규칙별 결과 비교</b> 네 가지를 모두 해 보세요. 마지막으로 한 결과가 남습니다.</p>
+          <table>
+            <thead><tr><th>규칙</th><th>풀밭</th><th>남은 풀</th><th>내가 번 돈</th><th>마을이 번 돈</th></tr></thead>
+            <tbody data-results></tbody>
+          </table>
+          <p class="compare-end" data-lesson hidden>규칙이 없으면 내가 아껴도 남이 먹어 치웁니다. 약속, 벌금, 땅 나누기는 모두 <b>아끼는 쪽이 이득이 되게</b> 만드는 방법입니다. 그중 약속은 돈이 들지 않지만, <b>서로 믿을 때만</b> 지켜집니다.</p>
+        </div>
       </div>
-      <p class="small muted">실제 숫자가 아니라 원리를 보여 주려고 단순하게 만든 모형입니다. 풀은 남은 양이 절반일 때 가장 빨리 자라고, 바닥나면 다시 자라지 않습니다.</p>
+      <p class="small muted">실제 숫자가 아니라 원리를 보여 주려고 단순하게 만든 모형입니다. 풀은 절반쯤 남았을 때 가장 빨리 자라고, 바닥나면 다시 자라지 않습니다. 8년째와 15년째에는 가뭄이 들어 절반만 자랍니다.</p>
     </div>
   </section>
 
