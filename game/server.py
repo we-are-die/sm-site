@@ -623,6 +623,11 @@ def act(pid, body):
     p = v["p"][pid]
     kind = body.get("kind")
     step = G["step"]
+    if kind == "undo":   # 선택 바꾸기: 단계가 끝나기 전까지 가능. 고른 값은 남겨 두어 다시 채움
+        if p["done"]:
+            p["done"] = False
+            return None
+        return "이미 다음 단계로 넘어갔습니다."
     if kind == "ready" and step == "oracle":
         p["done"] = True
         return None
@@ -775,7 +780,8 @@ def player_state(pid):
                        "goal": ({"id": p["goal"], "name": GOALS[p["goal"]][0], "text": GOALS[p["goal"]][1]}
                                 if p["amb"] else None),
                        "done": p["done"], "no_trade": p["no_trade"] == G["turn"], "caught": p["caught"],
-                       "gave": p["gave"], "prev": p["prev"], "wealth": wealth(p["inv"])}
+                       "gave": p["gave"], "prev": p["prev"], "wealth": wealth(p["inv"]),
+                       "choice": p["choice"], "vote": p["vote"], "accuse": p["accuse"]}
     elif G["state"] != "lobby" and s["me"]:
         s["waiting"] = True
     return s
