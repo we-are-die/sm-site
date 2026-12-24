@@ -105,6 +105,7 @@ G = {}
 
 def reset(keep_lobby=True):
     lobby = G.get("lobby", {}) if keep_lobby else {}
+    testers = G.get("testers", []) if keep_lobby else []
     G.clear()
     G.update({
         "state": "lobby",      # lobby | play | end
@@ -117,6 +118,7 @@ def reset(keep_lobby=True):
         "villages": [],
         "pv": {},              # pid -> village index
         "game_id": uuid.uuid4().hex[:8],
+        "testers": testers,    # 혼자 시험할 때 만든 참가자 [{pid, name}]
     })
 
 
@@ -784,6 +786,7 @@ def host_state():
     s["lobby"] = list(G["lobby"].values())
     s["villages"] = [public_village(v) for v in G["villages"]]
     s["urls"] = lan_urls()
+    s["testers"] = G["testers"]
     return s
 
 
@@ -909,6 +912,15 @@ class Handler(SimpleHTTPRequestHandler):
                     G["lobby"].pop(str(b.get("pid") or ""), None)
                 elif cmd == "clear":
                     reset(False)
+                elif cmd == "testers" and G["state"] == "lobby":
+                    n = max(1, min(8, int(b.get("n") or 4)))
+                    for t in G["testers"]:
+                        G["lobby"].pop(t["pid"], None)
+                    G["testers"] = []
+                    for i in range(n):
+                        pid = "test-" + uuid.uuid4().hex[:10]
+                        G["lobby"][pid] = "시험%d" % (i + 1)
+                        G["testers"].append({"pid": pid, "name": "시험%d" % (i + 1)})
                 return self.send_json({"error": err} if err else {"ok": True})
         self.send_error(404)
 

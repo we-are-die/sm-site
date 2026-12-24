@@ -51,12 +51,18 @@
       const key = "end" + s.game_id;
       if (endKey === key) return;
       endKey = key;
-      $("main").innerHTML = s.villages.map((v) => resultHTML(v)).join("") +
+      $("main").innerHTML = testerLinks() + s.villages.map((v) => resultHTML(v)).join("") +
         (s.villages.length > 1 ? `<section class="compare"><h3>마을끼리 비교</h3><ul>${s.villages.map((v) => `<li><b>${esc(v.name)}</b> ${v.result.win ? "완공" : "미완공"} · 건축 ${v.built}/3단계 · 강 ${v.fish}마리 · 정한 규칙: ${v.rules.map((r) => esc(r.name)).join(", ") || "없음"}</li>`).join("")}</ul></section>` : "");
       return;
     }
     endKey = "";
-    $("main").innerHTML = `<div class="boards n${s.villages.length}">${s.villages.map(board).join("")}</div>`;
+    $("main").innerHTML = testerLinks() + `<div class="boards n${s.villages.length}">${s.villages.map(board).join("")}</div>`;
+  }
+
+  // 시험 참가자 화면 바로가기 (새 탭)
+  function testerLinks() {
+    if (!S.testers || !S.testers.length) return "";
+    return `<p class="testers">시험 참가자 화면: ${S.testers.map((t) => `<a href="/play.html?pid=${encodeURIComponent(t.pid)}" target="_blank">${esc(t.name)}</a>`).join("")}</p>`;
   }
 
   function lobby() {
@@ -79,9 +85,15 @@
       </div>
       <p class="small muted">역할은 시작할 때 무작위로 정해집니다. 시작한 뒤에 들어온 사람은 다음 판부터 참여합니다.</p>
       <p class="small"><button class="link" id="clear">모인 사람 목록 비우기</button></p>
+      <div class="tester-box"><h3>혼자 시험하기</h3>
+        <p class="small muted">시험용 참가자를 만들고, 각자의 화면을 새 탭으로 열어 탭을 오가며 여러 명 역할을 해 볼 수 있습니다.</p>
+        <button class="btn ghost" id="mk4">시험 참가자 4명 만들기</button> <button class="btn ghost" id="mk8">8명 만들기</button>
+        ${testerLinks()}</div>
     </section>`;
     $("s10").onclick = () => cmd("start", { turns: 10 });
     $("s6").onclick = () => cmd("start", { turns: 6 });
+    $("mk4").onclick = () => cmd("testers", { n: 4 });
+    $("mk8").onclick = () => cmd("testers", { n: 8 });
     $("clear").onclick = () => { if (confirm("모인 사람 목록을 비울까요? 참가자는 다시 들어와야 합니다.")) cmd("clear"); };
   }
 
