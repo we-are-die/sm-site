@@ -4,12 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>카드뉴스 · S.M</title>
-  <meta name="claude:search" content="경제 개념을 인스타그램 카드뉴스처럼 아홉 장 카드로 풀어낸 페이지입니다. 옆으로 넘기며 질문, 원리, 예시, 함정, 세 줄 요약을 읽을 수 있어요. 첫 편은 기회비용입니다.">
+  <meta name="claude:search" content="경제 개념을 인스타그램 카드뉴스처럼 아홉 장 카드로 풀어낸 페이지입니다. 옆으로 넘기며 질문, 원리, 예시, 함정, 세 줄 요약을 읽을 수 있어요. 잘 알려지지 않은 경제효과와 경제학 개념, 두 파트로 나뉩니다.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
   <link rel="stylesheet" href="css/site.css">
   <style>
     .layout { display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: start; padding-bottom: 96px; }
+    .layout > * { min-width: 0; }   /* 카드 줄이 화면을 옆으로 밀어내지 않게 */
     @media (max-width: 860px) { .layout { grid-template-columns: 1fr; gap: 24px; } }
+
+    /* 두 파트 고르기 */
+    .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 auto 36px; }
+    .parts button { text-align: left; font: inherit; background: var(--white); border: 2px solid var(--line); border-radius: 16px; padding: 16px 20px; cursor: pointer; }
+    .parts b { display: block; font-size: 21px; }
+    .parts span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink-2); }
+    .parts button[aria-pressed="true"] { border-color: var(--ink); background: var(--mark); }
+    .parts button[aria-pressed="true"] span { color: var(--ink); }
+    @media (max-width: 600px) { .parts { grid-template-columns: 1fr; } }
 
     /* 편 목록 */
     .episodes { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
@@ -62,6 +72,7 @@
     .see { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 0; font-size: 15px; color: var(--ink-2); }
     .see .tag { color: var(--ink); text-decoration: none; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font-weight: 700; }
     .see .tag:hover { border-color: var(--ink); }
+    @media (max-width: 600px) { .card:not(.img) { aspect-ratio: auto; min-height: 380px; } .card h3 { font-size: 23px; } .card .body { margin-bottom: 18px; } }
     .controls { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
     .controls .pos { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 60px; text-align: center; }
 
@@ -77,7 +88,14 @@
 <main>
   <div class="wrap page-top">
     <h1><span class="hl">카드뉴스</span></h1>
-    <p class="lead">경제를 처음 접하는 친구들을 위해 꼭 알아야 할 개념과 요즘 경제 이야기를 카드뉴스로 풀었습니다. 옆으로 넘겨 보십시오.</p>
+    <p class="lead">잘 알려지지 않은 경제효과와 꼭 알아야 할 경제학 개념을 두 파트로 나누어 카드뉴스로 풀었습니다. 옆으로 넘겨 보십시오.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="parts" id="parts" role="group" aria-label="카드뉴스 파트">
+      <button data-part="effect"><b>경제효과</b><span>이름은 낯설지만 우리 주변에서 일어나는 일들</span></button>
+      <button data-part="concept"><b>경제학 개념</b><span>경제를 이해하는 데 꼭 필요한 기본 개념</span></button>
+    </div>
   </div>
 
   <div class="wrap layout">
@@ -87,7 +105,7 @@
 
   <div class="wrap">
     <div class="plan read">
-      <h2 style="font-size:26px;margin-bottom:12px">한 편은 이렇게 만들어요</h2>
+      <h2 style="font-size:26px;margin-bottom:12px">경제학 개념 편은 이렇게 만들어요</h2>
       <p class="muted">설문 결과를 보고, 주간 경제뉴스로는 학생들의 돈 관리 고민을 풀기 어렵다고 판단했어요. 그래서 『맨큐의 경제학』 순서를 따라 개념 중심으로, 글은 줄이고 그림과 말풍선을 넣어 만듭니다.</p>
       <ol>
         <li>질문으로 시작</li><li>기원과 용어 설명</li><li>원리</li><li>일상 예시</li><li>숫자로 보기</li>
@@ -104,15 +122,21 @@
   const titleHtml = t => t.split("\n").map(line => `<span>${line}</span>`).join("\n");
 
   const count = e => (e.images || e.cards || []).length;
-  const label = e => (e.tag || e.no + "편") + " · " + e.name;
-  eps.innerHTML = CARDNEWS.map(e => `
+  const parts = document.getElementById("parts");
+  const partOf = e => e.part || "concept";
+  const inPart = p => CARDNEWS.filter(e => partOf(e) === p);
+  const num = e => inPart(partOf(e)).indexOf(e) + 1 + "편";   // 파트마다 1편부터 센다
+  const label = e => num(e) + " · " + e.name;
+  const drawList = p => { eps.innerHTML = inPart(p).map(e => `
     <li><button data-no="${e.no}">
-      <span class="n">${e.tag || e.no + "편"}</span><span class="t">${e.name}</span>
+      <span class="n">${num(e)}</span><span class="t">${e.name}</span>
       ${count(e) ? "" : '<span class="wip">제작 중</span>'}
-    </button></li>`).join("");
+    </button></li>`).join(""); };
 
   function show(no) {
     const ep = CARDNEWS.find(e => e.no === no) || CARDNEWS[0];
+    drawList(partOf(ep));
+    parts.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.part === partOf(ep)));
     eps.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", Number(b.dataset.no) === ep.no));
     history.replaceState(null, "", "#" + ep.no);
 
@@ -180,6 +204,10 @@
   eps.addEventListener("click", e => {
     const b = e.target.closest("[data-no]");
     if (b) show(Number(b.dataset.no));
+  });
+  parts.addEventListener("click", e => {
+    const b = e.target.closest("[data-part]");
+    if (b) show(inPart(b.dataset.part)[0].no);
   });
   show(Number(location.hash.slice(1)) || CARDNEWS[0].no);
 </script>
