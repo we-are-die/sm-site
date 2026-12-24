@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>고대 공동체 대역사 · S.M</title>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <header class="top"><div class="brand">S.M <small>고대 공동체 대역사</small></div><div id="bar" class="bar"></div></header>
+  <p id="offline" class="offline" hidden>서버와 연결이 끊겼습니다. 같은 와이파이에 연결되어 있는지 확인하세요. 다시 연결되면 자동으로 이어집니다.</p>
+
+  <main>
+    <!-- 들어오기 -->
+    <section id="join" class="center" hidden>
+      <p class="kicker">S.M · Selfish Market</p>
+      <h1>고대 공동체 대역사</h1>
+      <p class="lead">강가의 고대 마을에서 일을 나눠 맡아, 정해진 턴 안에 대성전을 완공하세요. 돈은 없습니다. 식량, 자재, 도구를 바꿔 가며 마을을 꾸려 갑니다.</p>
+      <form id="join-form" class="join">
+        <input id="nick" maxlength="12" placeholder="별명" autocomplete="off" autofocus>
+        <button class="btn">들어가기</button>
+      </form>
+      <p class="small muted">같은 이기적인 선택이 왜 어떤 때는 마을을 살리고, 어떤 때는 무너뜨릴까요?</p>
+    </section>
+
+    <!-- 기다리기 -->
+    <section id="lobby" class="center" hidden>
+      <p class="kicker">마을 광장</p>
+      <h1><span id="lobby-me"></span> 님, 어서 오세요</h1>
+      <p id="lobby-note" class="lead"></p>
+      <h3>모인 사람</h3>
+      <ul id="lobby-list" class="lobby-list"></ul>
+    </section>
+
+    <!-- 게임 -->
+    <section id="game" class="game" hidden>
+      <aside id="me" class="panel me"></aside>
+      <div id="action" class="panel action"></div>
+      <aside id="village" class="panel village"></aside>
+    </section>
+  </main>
+  <footer class="foot">원리를 보여 주려고 단순하게 만든 마을입니다. · S.M 경제 탐구</footer>
+
+  <script src="game.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>
