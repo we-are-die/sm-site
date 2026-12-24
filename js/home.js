@@ -189,16 +189,21 @@
 })();
 
 // 목초지 모형 (단순화)
-//   풀 최대치 100. 양 한 마리가 풀 1을 먹고 돈 1을 번다.
-//   풀이 모자라면 양 수에 비례해서 나눠 먹는다.
-//   남은 풀은 해마다 0.5 × 풀 × (1 − 풀/100) 만큼 다시 자란다 (풀이 50일 때 가장 빨리 자람).
+//   양 한 마리가 풀 1을 먹고 돈 1을 번다. 풀이 모자라면 양 수에 비례해서 나눠 먹는다.
+//   남은 풀은 해마다 0.5 × 풀 × (1 − 풀/최대치) 만큼 다시 자란다 (절반일 때 가장 빨리). 가뭄인 해에는 절반만 자란다.
+//   규칙 네 가지: free 규칙 없음 / trust 말로 한 약속 / fine 지킴이와 벌금 / own 땅 나누기
 (function pasture() {
   const g = document.querySelector("[data-game]");
   if (!g) return;
   const $ = s => g.querySelector(s);
-  const YEARS = 12, MAX = 100, GROW = 0.5, GREEDY = 8, PROMISE = 3;
+  const YEARS = 20, MAX = 100, GROW = 0.5, MOST = 10, PROMISE = 3;
+  const DROUGHT = [8, 15];            // 가뭄이 드는 해
+  const FINE = 2, GUARD = 0.5;        // 넘은 양 1마리마다 내는 벌금, 해마다 내는 지킴이 품삯
+  const FENCE = 5, TRUST_BACK = 2;    // 울타리 값, 믿음이 돌아오는 데 걸리는 해
+  const NAMES = { free: "규칙 없음", trust: "말로 한 약속", fine: "지킴이와 벌금", own: "땅 나누기" };
+  const results = {};
   const slider = $("[data-sheep]");
-  let st;
+  let st, timer;
 
   const r1 = n => Math.round(n * 10) / 10;
 
@@ -238,9 +243,9 @@
     return list.map(t => t.el);
   })();
   function drawGrass() {
-    const eaten = Math.round(tufts.length * (1 - st.grass / MAX));
+    const eaten = Math.round(tufts.length * (1 - st.grass / st.cap));
     tufts.forEach((el, i) => el.classList.toggle("eaten", i < eaten));
-    grassBox.style.filter = `saturate(${0.45 + 0.55 * st.grass / MAX})`;
+    grassBox.style.filter = `saturate(${0.45 + 0.55 * st.grass / st.cap})`;
   }
   function placeSheep(kind, n) {
     const list = herd[kind];
@@ -258,23 +263,85 @@
     }
   }
   function drawFlock() {
-    const mine = Number(slider.value);
-    const other = (st.mode === "rule" && !st.broken ? PROMISE : GREEDY) * 3;
-    const gone = st.over && st.grass === 0;
+    const mine = Number(slider.value), own = st.mode === "own";
+    const other = own ? 0 : st.other * 3;
+    const gone = st.grass === 0;
     placeSheep("mine", gone ? 0 : mine);
     placeSheep("other", gone ? 0 : other);
-    flockBox.classList.toggle("hungry", st.grass < 30);
+    flockBox.classList.toggle("hungry", st.grass < st.cap * 0.3);
     $("[data-k-mine]").textContent = mine;
-    $("[data-k-other]").textContent = other;
+    $("[data-k-other]").textContent = own ? "각자 땅에 3마리씩" : other;
+  }
+
+  // 올해 먹을 풀과 다시 자랄 풀을 미리 계산한다
+  function forecast() {
+    const mine = Number(slider.value);
+    const want = st.mode === "own" ? mine : mine + st.other * 3;
+    const eaten = Math.min(want, st.grass), left = st.grass - eaten;
+    const dry = DROUGHT.includes(st.year + 1);
+    const grow = left > 0.5 ? GROW * left * (1 - left / st.cap) * (dry ? 0.5 : 1) : 0;
+    return { mine, want, eaten, grow, dry, after: left > 0.5 ? left + grow : 0 };
+  }
+
+  function drawBalance() {
+    const f = forecast(), top = st.mode === "own" ? 10 : 40;
+    $("[data-eat]").style.setProperty("--w", Math.min(1, f.want / top));
+    $("[data-grow]").style.setProperty("--w", Math.min(1, f.grow / top));
+    $("[data-eat-n]").textContent = r1(f.want);
+    $("[data-grow-n]").textContent = r1(f.grow);
+    const v = $("[data-verdict]"), net = f.grow - f.eaten;
+    let text, tone = "";
+    if (st.over) text = st.grass ? "20년이 끝났습니다." : "풀이 바닥나서 다시 자라지 않습니다.";
+    else if (f.after === 0) { text = "올해 풀이 바닥납니다."; tone = "bad"; }
+    else if (net >= -0.5) { text = "먹는 만큼 다시 자랍니다. 풀밭이 유지됩니다."; tone = "good"; }
+    else if (f.after > st.cap * 0.5) text = `풀이 ${r1(-net)} 줄지만 아직 넉넉합니다.`;
+    else { text = `자라는 것보다 ${r1(-net)} 더 먹습니다. 계속 이러면 풀밭이 사라집니다.`; tone = "bad"; }
+    v.textContent = (f.dry && !st.over ? "올해는 가뭄입니다. " : "") + text;
+    v.className = tone;
+  }
+
+  function drawResults() {
+    $("[data-results]").innerHTML = Object.keys(NAMES).map(k => {
+      const r = results[k], now = k === st.mode ? ' class="now"' : "";
+      return `<tr${now}><th scope="row">${NAMES[k]}</th>` + (r
+        ? `<td class="${r.dead ? "bad" : "good"}">${r.dead ? r.dead + "년 만에 사라짐" : "20년 버팀"}</td><td>${r.grass}</td><td>${r.mine}</td><td>${r.all}</td>`
+        : '<td class="muted" colspan="4">아직 해 보지 않았습니다</td>') + "</tr>";
+    }).join("");
+    $("[data-lesson]").hidden = Object.keys(results).length < 4;
+  }
+
+  const START = {
+    free: "모두 3마리로 시작합니다. 규칙이 없으니 다른 목동들은 해마다 양을 늘립니다. 당신은 몇 마리를 풀겠습니까?",
+    trust: "모두 3마리까지만 풀기로 약속했습니다. 지키는지 검사하는 사람은 없습니다. 약속을 지키겠습니까?",
+    fine: "지킴이가 양을 셉니다. 3마리를 넘기면 벌금이 더 큽니다. 그래도 더 풀겠습니까?",
+    own: "풀 25가 자라는 내 땅이 생겼습니다. 아끼면 내 풀이 남고, 욕심내면 내 풀만 사라집니다.",
+  };
+  const DEAD = {
+    free: "규칙이 없으면 내가 아껴도 남이 먹어 치웁니다. 코뿔소와 같은 결말입니다.",
+    trust: "약속이 깨지자 모두가 앞다투어 양을 늘렸습니다.",
+    fine: "벌금을 내면서까지 너무 많이 풀었습니다.",
+    own: "내 땅만 망가졌고, 손해도 모두 내 몫입니다.",
+  };
+  const ALIVE = {
+    free: "규칙 없이 버텼습니다.",
+    trust: "돈이 들지 않는 약속만으로 풀밭을 지켰습니다. 서로 믿었기 때문입니다.",
+    fine: "지킴이 품삯은 들었지만, 어기면 손해라서 모두 지켰습니다.",
+    own: "스웨덴 숲의 주인처럼, 내 것이라서 아꼈습니다.",
+  };
+
+  function stopAuto() {
+    clearInterval(timer); timer = 0;
+    $("[data-auto]").textContent = "끝까지 보내기";
   }
 
   function reset() {
-    st = { year: 0, grass: MAX, mine: 0, all: 0, broken: false, over: false, mode: st ? st.mode : "free" };
+    stopAuto();
+    const mode = st ? st.mode : "free", own = mode === "own";
+    st = { mode, year: 0, cap: own ? MAX / 4 : MAX, grass: own ? MAX / 4 : MAX, other: PROMISE,
+      mine: own ? -FENCE : 0, all: own ? -FENCE * 4 : 0, broken: false, kept: 0, over: false };
     $("[data-log]").innerHTML = "";
-    say(st.mode === "free"
-      ? "다른 세 목동은 해마다 8마리씩 풀어요. 당신은 몇 마리를 풀까요?"
-      : "모두 3마리까지만 풀기로 약속했어요. 약속을 지킬지는 당신의 선택이에요.");
-    $("[data-step]").disabled = false;
+    say(START[mode]);
+    $("[data-step]").disabled = $("[data-auto]").disabled = false;
     draw();
   }
 
@@ -286,53 +353,70 @@
 
   function draw() {
     $("[data-year]").textContent = st.over ? "끝" : `${st.year + 1}년째`;
+    $("[data-left-label]").textContent = st.mode === "own" ? "내 땅의 풀" : "남은 풀";
     $("[data-left]").textContent = r1(st.grass);
     $("[data-mine]").textContent = r1(st.mine);
     $("[data-all]").textContent = r1(st.all);
     drawGrass();
     $("[data-sheep-out]").textContent = slider.value;
     drawFlock();
+    drawBalance();
+    drawResults();
   }
 
   function step() {
     if (st.over) return;
-    const mine = Number(slider.value);
-    const other = st.mode === "rule" && !st.broken ? PROMISE : GREEDY;
-    const demand = mine + other * 3;
-    const eaten = Math.min(demand, st.grass);
-    const share = demand ? eaten / demand : 0;
-    st.mine += mine * share;
-    st.all += eaten;
-    st.grass -= eaten;
-    const grow = st.grass > 0.5 ? GROW * st.grass * (1 - st.grass / MAX) : 0;
-    if (st.grass <= 0.5) st.grass = 0;
-    st.grass = Math.min(MAX, st.grass + grow);
+    const f = forecast(), { mine } = f, own = st.mode === "own", over = Math.max(0, mine - PROMISE), notes = [];
+    const before = st.other;
+    st.mine += f.want ? mine * f.eaten / f.want : 0;
+    st.all += f.eaten + (own ? PROMISE * 3 : 0);
+    st.grass = f.after;
     st.year++;
+    if (f.dry) notes.push("가뭄이 들어 풀이 절반만 자랐습니다.");
+
+    // 규칙마다 달라지는 부분
+    if (st.mode === "fine") {
+      st.mine -= GUARD + over * FINE;
+      st.all -= GUARD * 4;
+      if (over) notes.push(`${over}마리를 넘겨 벌금 ${over * FINE}을 냈습니다. 더 번 돈보다 큽니다.`);
+    } else if (st.mode === "free") {
+      st.other = Math.min(MOST, Math.max(st.other + 1, mine));
+      if (st.other > before) notes.push(`다른 목동들이 내년에는 ${st.other}마리씩 풉니다.`);
+    } else if (st.mode === "trust") {
+      if (over) {
+        if (!st.broken) notes.push("약속을 깬 것을 다들 알아챘습니다.");
+        st.broken = true; st.kept = 0;
+        st.other = Math.min(MOST, Math.max(st.other + 1, mine));
+        notes.push(`다른 목동들도 내년에는 ${st.other}마리씩 풉니다.`);
+      } else if (st.broken) {
+        if (++st.kept >= TRUST_BACK) {
+          st.broken = false; st.other = PROMISE;
+          notes.push("2년 동안 약속을 지키자 믿음이 돌아왔습니다. 모두 다시 3마리만 풉니다.");
+        } else {
+          st.other = Math.min(MOST, st.other + 1);
+          notes.push("약속을 지켰지만 아직 아무도 믿지 않습니다. 한 해 더 지켜야 합니다.");
+        }
+      }
+    }
 
     const li = document.createElement("li");
-    li.textContent = `${st.year}년: 내 양 ${mine}마리, 다른 목동 ${other}마리씩 → 풀 ${r1(eaten)} 먹음, ${r1(grow)} 다시 자람, 남은 풀 ${r1(st.grass)}`;
+    li.textContent = `${st.year}년: 내 양 ${mine}마리, 다른 목동 ${own ? PROMISE : before}마리씩 → 풀 ${r1(f.eaten)} 먹음, ${r1(f.grow)} 다시 자람, 남은 풀 ${r1(st.grass)}`;
     $("[data-log]").prepend(li);
 
-    let note = "";
-    if (st.mode === "rule" && !st.broken && mine > PROMISE) {
-      st.broken = true;
-      note = "다른 목동들이 당신이 약속을 깬 것을 알아챘어요. 내년부터 그들도 8마리씩 풉니다. ";
-    }
-
-    if (st.grass === 0) {
+    const dead = st.grass === 0;
+    if (dead || st.year >= YEARS) {
       st.over = true;
-      say(`${note}${st.year}년 만에 목초지가 사라졌어요. 이제 아무도 양을 키울 수 없어요. 내가 번 돈은 ${r1(st.mine)}.`, "bad");
-    } else if (st.year >= YEARS) {
-      st.over = true;
-      say(`${note}12년을 버텼어요! 풀은 ${r1(st.grass)} 남았고, 내가 번 돈은 ${r1(st.mine)}, 마을 전체는 ${r1(st.all)}이에요.`, "good");
-    } else if (note) {
-      say(note, "bad");
-    } else if (st.grass < 30) {
-      say("풀이 눈에 띄게 줄고 있어요. 남이 가져가기 전에 내가 더 가져갈까요, 아니면 아낄까요?", "bad");
+      stopAuto();
+      results[st.mode] = { dead: dead ? st.year : 0, grass: `${r1(st.grass)} / ${st.cap}`, mine: r1(st.mine), all: r1(st.all) };
+      say(dead
+        ? `${st.year}년 만에 ${own ? "내 땅의 풀이" : "풀밭이"} 사라졌습니다. ${DEAD[st.mode]}`
+        : `20년을 버텼습니다. ${ALIVE[st.mode]}`, dead ? "bad" : "good");
+      $("[data-step]").disabled = $("[data-auto]").disabled = true;
     } else {
-      say("한 해가 지났어요. 다음 해에는 몇 마리를 풀까요?");
+      const low = st.grass < st.cap * 0.3;
+      if (low) notes.push("풀이 눈에 띄게 줄었습니다.");
+      say(notes.join(" ") || "한 해가 지났습니다. 다음 해에는 몇 마리를 풀겠습니까?", low || over && !own ? "bad" : "");
     }
-    if (st.over) $("[data-step]").disabled = true;
     draw();
   }
 
@@ -342,7 +426,13 @@
     reset();
   }));
   slider.addEventListener("input", draw);
-  $("[data-step]").addEventListener("click", step);
+  $("[data-step]").addEventListener("click", () => { stopAuto(); step(); });
+  $("[data-auto]").addEventListener("click", () => {
+    if (timer) return stopAuto();
+    $("[data-auto]").textContent = "멈추기";
+    timer = setInterval(step, 600);
+    step();
+  });
   $("[data-reset]").addEventListener("click", reset);
   reset();
 })();
