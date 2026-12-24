@@ -424,36 +424,81 @@
 
 /* ---------- 인트로 아래: 화면에 들어오면 떠오르기 ----------
    [data-reveal]이 화면에 들어오면 .in을 붙인다(css/home.css). JS가 없거나 움직임 줄이기면 처음부터 다 보인다.
-   [data-count] 안의 b[data-to]는 숫자가 0에서 data-to까지 올라간다(data-delay ms 뒤에 시작). */
+   [data-count]는 화면에 들어올 때마다 숫자가 자릿수별로 차르륵 굴러 올라가고 막대가 자란다
+   (data-delay ms 뒤에 시작). 화면 밖으로 완전히 나가면 처음으로 되돌려 다시 재생할 준비를 한다. */
 (function reveal() {
   const items = document.querySelectorAll("[data-reveal]");
   if (!items.length || !("IntersectionObserver" in window)) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.documentElement.classList.add("reveal-on");
 
-  const fmt = n => Math.round(n).toLocaleString("ko-KR");
-  const counters = [...document.querySelectorAll("[data-count] b[data-to]")];
-  counters.forEach(b => { b.textContent = "0"; });
+  // ---------- 숫자 굴리기 ----------
+  const EASE = "cubic-bezier(.16, .84, .3, 1)";
+  const SPIN = 1300, STEP = 170;   // 한 자리가 도는 시간, 다음 자리가 멈추기까지의 간격(ms)
 
-  function count(b, delay, ms) {
-    const from = 0, to = +b.dataset.to;
-    const t0 = performance.now() + delay;
-    const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-    (function tick(now) {
-      const x = Math.min(1, Math.max(0, (now - t0) / ms));
-      b.textContent = fmt(from + (to - from) * ease(x));
-      if (x < 1) requestAnimationFrame(tick);
-    })(performance.now());
+  function reset(box) {
+    box.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    box.querySelectorAll("b[data-to]").forEach(b => { b.textContent = "0"; });
+    box.querySelectorAll(".stat-row i").forEach(i => {
+      i.style.transition = "none"; i.style.transform = "scaleX(0)";
+    });
   }
+
+  function roll(b) {
+    const text = (+b.dataset.to).toLocaleString("ko-KR");
+    const delay = +(b.dataset.delay || 200);
+    const h = b.getBoundingClientRect().height;   // 줄 높이를 그대로 써서 화면이 흔들리지 않게
+    const line = document.createElement("span");
+    line.setAttribute("aria-hidden", "true");
+    line.style.cssText = `display:inline-flex;height:${h}px;line-height:${h}px;overflow:hidden;vertical-align:top;font-size:inherit;color:inherit`;
+    // .stat-row span의 작은 회색 글씨 규칙이 숫자에 걸리지 않게 b의 모양을 그대로 물려받는다
+    const mk = () => { const s = document.createElement("span"); s.style.cssText = "display:block;font-size:inherit;color:inherit"; return s; };
+    let n = 0, last;
+    for (const ch of text) {
+      const cell = mk();
+      line.appendChild(cell);
+      if (ch === ",") { cell.textContent = ch; continue; }
+      const turns = 10 + 10 * Math.min(n, 2) + +ch;   // 뒤 자리일수록 더 많이 돈다
+      for (let k = 0; k <= turns; k++) {
+        const d = mk();
+        d.textContent = k % 10;
+        cell.appendChild(d);
+      }
+      last = cell.animate(
+        [{ transform: "translateY(0)" }, { transform: `translateY(${-turns * h}px)` }],
+        { duration: SPIN + n * STEP, delay, easing: EASE, fill: "both" });
+      n++;
+    }
+    b.replaceChildren(line);
+    last.onfinish = () => { b.textContent = text; };   // 다 돌면 보통 글자로 되돌린다
+  }
+
+  function play(box) {
+    box.querySelectorAll(".stat-row").forEach(row => {
+      const bar = row.querySelector("i"), b = row.querySelector("b[data-to]");
+      if (!bar || !b) return;
+      roll(b);
+      bar.animate([{ transform: "scaleX(0)" }, { transform: `scaleX(${getComputedStyle(bar).getPropertyValue("--w")})` }],
+        { duration: SPIN + 300, delay: +(b.dataset.delay || 200), easing: EASE, fill: "both" });
+    });
+  }
+
+  const boxes = document.querySelectorAll("[data-count]");
+  boxes.forEach(reset);
+  const playing = new WeakSet();
+  const ioCount = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (e.intersectionRatio >= 0.6 && !playing.has(e.target)) { playing.add(e.target); play(e.target); }
+      else if (!e.isIntersecting && playing.has(e.target)) { playing.delete(e.target); reset(e.target); }
+    }
+  }, { threshold: [0, 0.6] });
+  boxes.forEach(box => ioCount.observe(box));
 
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       e.target.classList.add("in");
       io.unobserve(e.target);
-      // 막대(css)와 같은 때에 숫자도 바뀐다
-      e.target.querySelectorAll("[data-count] b[data-to]").forEach(b =>
-        count(b, +(b.dataset.delay || 350), 1400));
     }
   }, { rootMargin: "0px 0px -12% 0px", threshold: 0.15 });
   items.forEach(el => io.observe(el));
