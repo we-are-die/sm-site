@@ -5,6 +5,7 @@ const MENU = [
   ["dictionary.html", "경제용어 사전"],
   ["concepts.html", "핵심 개념 TOP 10"],
   ["cards.html", "카드뉴스"],
+  ["stewardship.html", "청지기와 경제"],
   ["about.html", "활동 소개"],
 ];
 // 하위 페이지가 생기면 { "하위.html": "메뉴.html" } 로 메뉴에 불이 들어오게
