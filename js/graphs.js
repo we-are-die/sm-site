@@ -55,13 +55,13 @@
       line(5, Df(5), 95, Df(95), "d") + text(96, Df(95) - 1, "수요 D", "d") +
       dot(30, Df(30), "d") + guide(30, Df(30)) + tx(30, "Q₁") + ty(Df(30), "P₁") +
       dot(65, Df(65), "d") + guide(65, Df(65)) + tx(65, "Q₂") + ty(Df(65), "P₂") +
-      line(33, Df(33) - 3, 61, Df(61) - 3, "k", { w: 1.5, arrow: 1 }) + text(50, Df(50) - 9, "값이 내리면 더 삽니다", "k", "middle", { size: 12 })) },
+      line(33, Df(33) - 3, 61, Df(61) - 3, "k", { w: 1.5, arrow: 1 }) + text(50, Df(50) - 9, "구매량 증가", "k", "middle", { size: 12 })) },
 
     supply: { title: "공급곡선", svg: () => wrap(
       line(5, Sf(5), 95, Sf(95), "s") + text(93, Sf(93) + 4, "공급 S", "s", "end") +
       dot(30, Sf(30), "s") + guide(30, Sf(30)) + tx(30, "Q₁") + ty(Sf(30), "P₁") +
       dot(70, Sf(70), "s") + guide(70, Sf(70)) + tx(70, "Q₂") + ty(Sf(70), "P₂") +
-      line(34, Sf(34) + 5, 64, Sf(64) + 5, "k", { w: 1.5, arrow: 1 }) + text(44, Sf(44) + 12, "값이 오르면 더 팝니다", "k", "middle", { size: 12 })) },
+      line(34, Sf(34) + 5, 64, Sf(64) + 5, "k", { w: 1.5, arrow: 1 }) + text(44, Sf(44) + 12, "판매량 증가", "k", "middle", { size: 12 })) },
 
     equilibrium: { title: "수요와 공급의 균형", svg: () => wrap(
       DS() + guide(50, 52.5) + dot(50, 52.5) + tx(50, "균형거래량 Q*") + ty(52.5, "P*") +
@@ -92,7 +92,7 @@
       line(5, 64, 95, 36, "g") + text(95, 31, "탄력적", "g", "end", { size: 12 }) +
       line(0, 50, 100, 50, "m", { dash: 1, w: 1 }) + line(0, 60, 100, 60, "m", { dash: 1, w: 1 }) + ty(50, "P₁") + ty(60, "P₂") +
       dot(50, 50) + dot(47.6, 60, "d") + dot(17.9, 60, "g") +
-      text(30, 72, "값이 똑같이 올라도", "k", "middle", { size: 12 }) + text(30, 66, "탄력적이면 수요량이 크게 줄어듭니다", "k", "middle", { size: 12 })) },
+      text(30, 72, "값이 똑같이 올라도", "k", "middle", { size: 12 }) + text(30, 66, "탄력적: 크게 감소", "k", "middle", { size: 12 })) },
 
     "elastic-extremes": { title: "완전비탄력적 수요와 완전탄력적 수요", svg: () => wrap(
       line(30, 5, 30, 95, "d") + text(32, 88, "완전비탄력적", "d", "start", { size: 12 }) + text(32, 82, "(값과 상관없이 같은 양)", "d", "start", { size: 11 }) +
@@ -150,14 +150,14 @@
       DS("수요(사적 가치)", "") + text(99, Sf(95) - 9, "공급(사적 비용)", "s", "end") + line(5, Sf(5) + 22, 80, Sf(80) + 22, "s", { dash: 1 }) + text(60, 93, "사회적 비용", "s", "end", { bold: 1 }) +
       dot(50, 52.5, "m") + text(51, -6.5, "시장", "m", "start", { size: 12 }) + line(50, 0, 50, 52.5, "m", { dash: 1, w: 1 }) +
       dot(37.1, Df(37.1), "g") + text(36, -6.5, "적정", "g", "end", { size: 12 }) + line(37.1, 0, 37.1, Df(37.1), "g", { dash: 1, w: 1 }) +
-      text(51, 18, "시장은 너무 많이 만듭니다", "m", "start", { size: 11 })) },
+      text(51, 18, "시장은 과다 생산", "m", "start", { size: 11 })) },
 
     "externality-pos": { title: "긍정적 외부효과", svg: () => wrap(
       DS("수요(사적 가치)", "공급(사회적 비용)") + line(20, Df(0), 100, Df(80), "d", { dash: 1 }) +
       text(62, Df(42) + 6, "사회적 가치", "d", "start", { bold: 1 }) +
       dot(50, 52.5, "m") + text(49, -6.5, "시장", "m", "end", { size: 12 }) + line(50, 0, 50, 52.5, "m", { dash: 1, w: 1 }) +
       dot(64.9, Sf(64.9), "g") + text(66, -6.5, "적정", "g", "start", { size: 12 }) + line(64.9, 0, 64.9, Sf(64.9), "g", { dash: 1, w: 1 }) +
-      text(8, 18, "시장은 너무 적게 만듭니다", "m", "start", { size: 11 })) },
+      text(8, 18, "시장은 과소 생산", "m", "start", { size: 11 })) },
 
     "production-fn": { title: "생산함수와 한계생산 체감", svg: () => wrap(
       curve(x => 92 * (1 - Math.exp(-x / 32)), 0, 100, "g") +
