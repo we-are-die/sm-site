@@ -12,7 +12,11 @@ const rk = (r) => (C.RES_KO || {})[r] || r;
 const item = (r, n) => `<span class="item">${ICON[r]} ${esc(rk(r))}${n != null ? ` <b>${n}</b>` : ""}</span>`;
 
 async function api(path, body) {
-  const opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+  const headers = {};
+  const key = localStorage.getItem("sm-game-hostkey");
+  if (key && path.startsWith("/api/host")) headers["X-Host-Key"] = key;   // 온라인 서버의 진행자 비밀번호
+  const opt = { headers };
+  if (body) { opt.method = "POST"; headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
   const r = await fetch(path, opt);
   return r.json();
 }

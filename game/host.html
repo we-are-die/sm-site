@@ -26,13 +26,35 @@
   async function poll() {
     try {
       S = await api("/api/host");
-      if (S.error) { $("main").innerHTML = `<section class="center"><h1>${esc(S.error)}</h1></section>`; return; }
+      if (S.error) { $("offline").hidden = true; return askKey(S); }
       C = S.consts;
       $("offline").hidden = true;
       render();
     } catch (e) { $("offline").hidden = false; }
   }
-  setInterval(poll, 1000);
+  /* 온라인 서버: 진행자 비밀번호 입력 */
+  let keyShown = false;
+  function askKey(r) {
+    if (!r.need_key) { $("main").innerHTML = `<section class="center"><h1>${esc(r.error)}</h1></section>`; return; }
+    if (keyShown) return;
+    keyShown = true;
+    const had = !!localStorage.getItem("sm-game-hostkey");
+    $("bar").innerHTML = "";
+    $("main").innerHTML = `<section class="center">
+      <h1>진행자 비밀번호</h1>
+      <p>${had ? "비밀번호가 맞지 않습니다. 다시 적어 주세요." : "진행 화면은 진행자만 열 수 있습니다."}</p>
+      <form id="kf" class="join"><input id="hk" type="password" autocomplete="current-password" placeholder="비밀번호">
+      <button class="btn">열기</button></form>
+      <p class="note">참가하려면 <a href="/play.html">참가 화면</a>으로 가세요.</p></section>`;
+    $("hk").focus();
+    $("kf").onsubmit = (e) => {
+      e.preventDefault();
+      localStorage.setItem("sm-game-hostkey", $("hk").value);
+      keyShown = false;
+      poll();
+    };
+  }
+  setInterval(() => { if (!keyShown) poll(); }, 1000);
   poll();
 
   function render() {

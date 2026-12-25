@@ -12,6 +12,7 @@
 
 추가 설치는 필요 없습니다(파이썬 기본 기능만 사용).
 """
+import hmac
 import json
 import math
 import os
@@ -24,6 +25,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 PORT = int(os.environ.get("PORT", "8080"))
+# 온라인 서버(Render 등)에 올릴 때: 진행자 비밀번호를 환경 변수 HOST_KEY 로 정합니다.
+# 비밀번호를 아는 사람만 진행 화면을 열고 게임을 조작할 수 있습니다.
+HOST_KEY = os.environ.get("HOST_KEY", "")
+PUBLIC_URL = os.environ.get("PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL") or ""
 ROOT = os.path.dirname(os.path.abspath(__file__))
 LOCK = threading.RLock()
 
@@ -797,6 +802,8 @@ def host_state():
 
 
 def lan_urls():
+    if PUBLIC_URL:   # 온라인 서버면 그 주소 하나만 보여 줍니다.
+        return [PUBLIC_URL.rstrip("/")]
     ips = set()
     try:
         u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -824,8 +831,24 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def is_host(self):
+    def is_local(self):
+        # 온라인 서버에서는 접속이 모두 중계 서버를 거치므로 "이 맥북" 판단을 쓰지 않습니다.
+        if PUBLIC_URL or self.headers.get("X-Forwarded-For"):
+            return False
         return self.client_address[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
+    def is_host(self):
+        if self.is_local():
+            return True
+        key = self.headers.get("X-Host-Key") or ""
+        return bool(HOST_KEY) and hmac.compare_digest(key.encode("utf-8"), HOST_KEY.encode("utf-8"))
+
+    def host_denied(self):
+        if HOST_KEY:
+            msg = "진행자 비밀번호가 맞지 않습니다."
+        else:
+            msg = "진행 화면은 서버를 연 맥북에서만 열 수 있습니다."
+        return self.send_json({"error": msg, "need_key": bool(HOST_KEY)}, 403)
 
     def send_json(self, obj, code=200):
         data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -849,7 +872,7 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/":
             self.send_response(302)
-            self.send_header("Location", "/host.html" if self.is_host() else "/play.html")
+            self.send_header("Location", "/host.html" if self.is_local() else "/play.html")
             self.end_headers()
             return
         if u.path == "/api/state":
@@ -858,7 +881,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(player_state(pid))
         if u.path == "/api/host":
             if not self.is_host():
-                return self.send_json({"error": "진행 화면은 서버를 연 맥북에서만 열 수 있습니다."}, 403)
+                return self.host_denied()
             with LOCK:
                 return self.send_json(host_state())
         if u.path.endswith(".py"):
@@ -891,7 +914,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json({"error": err} if err else {"ok": True})
             if u.path == "/api/host":
                 if not self.is_host():
-                    return self.send_json({"error": "진행은 서버를 연 맥북에서만 할 수 있습니다."}, 403)
+                    return self.host_denied()
                 cmd = b.get("cmd")
                 err = None
                 if cmd == "start":
@@ -935,6 +958,8 @@ def main():
     threading.Thread(target=tick, daemon=True).start()
     srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     print("\n  고대 공동체 대역사 게임 서버가 열렸습니다.\n")
+    if HOST_KEY:
+        print("  진행자 비밀번호가 켜져 있습니다. 다른 컴퓨터에서도 비밀번호로 진행 화면을 열 수 있습니다.")
     print("  진행 화면 (이 맥북):    http://localhost:%d/host.html" % PORT)
     for u in lan_urls():
         print("  참가 주소 (다른 맥북):  %s" % u)

@@ -1,0 +1,14 @@
+# 고대 공동체 대역사 게임을 Render(render.com) 무료 서버에 올리는 설정입니다.
+# 사이트(GitHub Pages)와는 상관없고, game/server.py 만 실행합니다.
+services:
+  - type: web
+    name: sm-game
+    runtime: python
+    plan: free
+    buildCommand: echo "설치할 것 없음"
+    startCommand: python3 game/server.py
+    envVars:
+      - key: HOST_KEY        # 진행자 비밀번호 (Render 화면에서 직접 적습니다)
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.11.9
