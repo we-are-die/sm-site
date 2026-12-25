@@ -17,14 +17,13 @@ Claude에게 처음 말할 때: "HANDOFF.md 읽고 이 사이트 이어서 작�
 
 ## 사이트 구성
 
-메뉴는 다섯 개이며, 순서와 이름은 `js/layout.js`의 MENU 목록 한 곳에서 바꿉니다.
+메뉴는 네 개이며, 순서와 이름은 `js/layout.js`의 MENU 목록 한 곳에서 바꿉니다.
 
 | 메뉴 | 파일 | 내용 | 상태 |
 | --- | --- | --- | --- |
 | 홈 | index.html (+ js/home.js, css/home.css) | 마을 공동 목초지 실험, 죄수의 딜레마, 사이트 안내 | 완성 |
 | 경제용어 사전 | dictionary.html (+ js/dictionary.js, css/dictionary.css) | 용어 421개 검색, 5단계로 읽는 사전 | 완성 |
 | 카드뉴스 | cards.html (+ js/cardnews.js) | 경제 개념 카드뉴스 10편 계획 | 1편(기회비용)만 완성, 2~10편은 제목과 정의만 |
-| AI 도우미 | helper.html | 크롬 확장 소개, 설치 안내, 자주 묻는 질문 | 완성 |
 | 활동 소개 | about.html | 탐구 질문, 두 갈래 탐구, 흐름, 읽은 자료, 평가 기준, 팀 | 완성 |
 
 최찬규가 뺀 것: 홈 첫 화면(큰 제목 영역), 독서노트 탭, 홈의 팀 소개, 용어 화면의 '나온 곳' 줄. 예전 파일은 최찬규 컴퓨터의 보관 폴더에만 있고 이 압축 파일에는 넣지 않았습니다.
@@ -63,6 +62,8 @@ Claude에게 처음 말할 때: "HANDOFF.md 읽고 이 사이트 이어서 작�
 
 ## AI 도우미 크롬 확장
 
+(2026-12-25) 사이트에서 AI 도우미 메뉴와 페이지(`helper.html`)를 뺐습니다. 확장 코드(`ai-extension/`)와 설치 파일(`sm-ai-extension.zip`)은 저장소에 남아 있습니다.
+
 S.M 도우미는 어느 사이트에서나 궁금한 부분에 밑줄을 긋고 질문하면 답해 주는 크롬 확장입니다. 코드는 다 만들었지만, 실제 API 키로 끝까지 돌려 본 적은 아직 없습니다.
 
 쓰는 방법:
@@ -92,13 +93,13 @@ S.M 도우미는 어느 사이트에서나 궁금한 부분에 밑줄을 긋고 
 
 ```
 sm-site/
-├─ index.html · dictionary.html · cards.html · helper.html · about.html
+├─ index.html · dictionary.html · cards.html · about.html
 ├─ css/   site.css(공통) · home.css · dictionary.css
 ├─ js/    layout.js(메뉴·꼬리말) · dictionary.js · graphs.js · cardnews.js · home.js
 │  └─ terms/   용어 데이터 28개 파일
 ├─ img/photos/   사진 69장 + credits.js(출처)
 ├─ ai-extension/   크롬 확장 코드
-├─ sm-ai-extension.zip   확장 설치 파일 (AI 도우미 페이지의 '설치 파일 받기' 버튼이 이 파일을 내려받게 합니다)
+├─ sm-ai-extension.zip   확장 설치 파일 (사이트에서 연결하는 곳은 없습니다)
 ├─ HANDOFF.md   이 문서
 └─ .gitignore · .nojekyll   GitHub용 설정 파일. 지우지 않습니다.
 ```
