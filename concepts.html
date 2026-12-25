@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>핵심 개념 10 · S.M</title>
+  <meta name="claude:search" content="경제를 이해하는 데 꼭 필요한 핵심 개념 10가지(기회비용, 비교우위, 수요와 공급, 외부효과, 공공재와 공유자원, 죄수의 딜레마, GDP, 인플레이션, 실업, 주식)를 정의, 쉬운 설명, 생각의 흐름, 실제 사례, 헷갈리기 쉬운 점으로 풀어 설명하는 페이지입니다.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+  <style>
+    :root { --serif: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", serif; }
+    body {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .16  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+    .news h1, .news h2 { font-family: var(--serif); font-weight: 900; letter-spacing: -0.035em; line-height: 1.28; }
+
+    /* 목차 */
+    .toc { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .toc a {
+      display: flex; gap: 10px; align-items: baseline; height: 100%;
+      padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--white); text-decoration: none; font-weight: 700; font-size: 15px; line-height: 1.35;
+    }
+    .toc a:hover { border-color: var(--ink); }
+    .toc b { font-family: var(--serif); font-weight: 900; color: var(--collapse); }
+    @media (max-width: 860px) { .toc { grid-template-columns: repeat(2, 1fr); } }
+
+    /* 개념 한 편 */
+    .concept { padding: 56px 0; border-top: 1px solid var(--line); scroll-margin-top: 72px; }
+    .concept:nth-of-type(even) { background: var(--paper-2); }
+    .c-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 8px; }
+    .grid2 > * { min-width: 0; }
+    @media (max-width: 600px) { .c-head h2 { font-size: 27px; } .c-num { font-size: 36px; } .def { font-size: 17px; } }
+    .c-num { font-family: var(--serif); font-weight: 900; font-size: 44px; line-height: 1; color: var(--collapse); }
+    .c-head h2 { margin: 0; font-size: 34px; }
+    .c-head small { font-size: 15px; color: var(--ink-2); font-weight: 600; }
+    .def {
+      margin: 18px 0 28px; padding: 18px 22px; border-left: 5px solid var(--ink);
+      background: var(--white); border-radius: 0 12px 12px 0; font-size: 19px; font-weight: 700; line-height: 1.6;
+    }
+    .def span { display: block; font-size: 13px; color: var(--ink-2); font-weight: 700; margin-bottom: 4px; letter-spacing: .04em; }
+    .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: start; }
+    @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+    .label { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); margin: 0 0 10px; }
+    .label.case { background: var(--order); }
+    .label.warn { background: var(--collapse); }
+    .part { margin-bottom: 26px; }
+    .part p { margin: 0 0 10px; line-height: 1.8; }
+
+    /* 생각의 흐름 */
+    .flow { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+    .flow li { position: relative; padding: 12px 16px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; font-weight: 600; line-height: 1.55; }
+    .flow li + li { margin-top: 26px; }
+    .flow li + li::before { content: "↓"; position: absolute; top: -25px; left: 22px; font-weight: 900; color: var(--ink-2); }
+    .flow li:last-child { background: var(--mark); border-color: transparent; }
+
+    .case-box { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+    .case-box h3 { font-size: 18px; margin: 0 0 8px; }
+    .case-box p { margin: 0; line-height: 1.8; }
+    .case-box + .case-box { margin-top: 12px; }
+    .more { display: inline-block; margin-top: 6px; font-weight: 700; }
+
+    /* 표 */
+    .mini { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 12px; overflow: hidden; font-size: 15px; }
+    .mini th, .mini td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; line-height: 1.55; }
+    .mini th { background: var(--paper-2); }
+    .mini .on { background: var(--collapse-soft); }
+    .mini .pub { background: var(--order-soft); }
+  </style>
+</head>
+<body>
+<main class="news">
+  <div class="wrap page-top">
+    <h1><span class="hl">경제 핵심 개념 10</span></h1>
+    <p class="lead">경제 뉴스와 교과서를 읽을 때 가장 자주 만나는 개념 열 가지입니다. 개념마다 정의, 쉬운 설명, 생각의 흐름, 실제 사례, 헷갈리기 쉬운 점 순서로 읽습니다.</p>
+    <ol class="toc">
+      <li><a href="#c1"><b>01</b>기회비용</a></li>
+      <li><a href="#c2"><b>02</b>비교우위</a></li>
+      <li><a href="#c3"><b>03</b>수요와 공급</a></li>
+      <li><a href="#c4"><b>04</b>외부효과</a></li>
+      <li><a href="#c5"><b>05</b>공공재와 공유자원</a></li>
+      <li><a href="#c6"><b>06</b>죄수의 딜레마</a></li>
+      <li><a href="#c7"><b>07</b>GDP</a></li>
+      <li><a href="#c8"><b>08</b>인플레이션</a></li>
+      <li><a href="#c9"><b>09</b>실업</a></li>
+      <li><a href="#c10"><b>10</b>주식</a></li>
+    </ol>
+  </div>
+
+  <!-- 1. 기회비용 -->
+  <section class="concept" id="c1">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">01</span><h2>기회비용</h2><small>Opportunity Cost</small></div>
+      <p class="def"><span>정의</span>어떤 것을 얻기 위해 포기해야 하는 것 가운데 가장 가치가 큰 것</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>시간과 돈은 한정되어 있어서, 하나를 고르면 다른 것은 고를 수 없습니다. 기회비용은 이때 <b>내가 고르지 않은 선택지 중 가장 좋았던 것</b>입니다. 그래서 어떤 선택의 진짜 비용은 지갑에서 나간 돈만이 아니라, 그 선택 때문에 놓친 기회까지 합한 것입니다.</p>
+            <p>예를 들어 대학에 가는 비용에는 등록금과 책값뿐 아니라, 그 몇 년 동안 일했다면 벌 수 있었던 소득도 들어갑니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>포기한 것을 <b>모두 더하는 것이 아닙니다.</b> 포기한 선택지 가운데 가장 가치가 큰 하나만 기회비용입니다. 또 이미 써 버려서 되찾을 수 없는 돈(매몰비용)은 앞으로의 선택에서 따지지 않습니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>시간과 돈은 한정되어 있다</li>
+              <li>하나를 고르면 다른 것을 포기해야 한다</li>
+              <li>포기한 것 중 가장 좋았던 것이 기회비용이다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>대학 대신 프로 무대로 간 르브론 제임스</h3>
+            <p>르브론 제임스는 2003년 고등학교를 졸업하자마자 대학에 가지 않고 NBA 신인 드래프트에 나가 1순위로 뽑혔습니다. 그에게 대학에 다니는 것의 기회비용은 등록금이 아니라 그 기간 프로 선수로 벌 수 있는 큰 소득이었습니다. 기회비용이 클수록 사람들은 그 선택을 덜 하게 됩니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#기회비용">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 비교우위 -->
+  <section class="concept" id="c2">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">02</span><h2>비교우위</h2><small>Comparative Advantage</small></div>
+      <p class="def"><span>정의</span>다른 사람보다 더 적은 기회비용으로 어떤 재화를 생산할 수 있는 능력</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>어떤 일을 남보다 <b>절대적으로 더 잘하는 것</b>은 절대우위입니다. 비교우위는 다릅니다. 내가 이 일을 할 때 포기하는 것이 남보다 <b>적은지</b>를 봅니다.</p>
+            <p>그래서 모든 일을 남보다 못하는 사람이나 나라도 비교우위는 반드시 하나쯤 가지고 있습니다. 각자 비교우위가 있는 일에 집중하고 서로 바꾸면, 모두가 혼자 다 만들 때보다 더 많이 가질 수 있습니다. 무역이 서로를 이롭게 하는 까닭이 여기에 있습니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>"더 잘하는 쪽이 다 만들면 된다"는 생각은 절대우위만 본 것입니다. 잘하는 사람도 시간이 한정되어 있으므로, 한 가지를 만들면 다른 것을 포기해야 합니다. 분업은 <b>절대적인 실력이 아니라 기회비용</b>을 기준으로 나눕니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>무엇을 만들든 다른 것을 포기한다 (기회비용)</li>
+              <li>그 기회비용은 사람마다, 나라마다 다르다</li>
+              <li>기회비용이 작은 일에 집중하고 서로 바꾸면 모두 이득이다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>리카도의 옷감과 포도주</h3>
+            <p>영국 경제학자 데이비드 리카도는 1817년 『정치경제학과 과세의 원리』에서 영국과 포르투갈을 예로 들었습니다. 그의 예에서 포르투갈은 옷감과 포도주를 둘 다 영국보다 적은 노동으로 만들었습니다. 그래도 포르투갈은 포도주에, 영국은 옷감에 집중해 서로 바꾸는 편이 두 나라 모두에게 이득이라는 것을 보였습니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#비교우위">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 수요와 공급 -->
+  <section class="concept" id="c3">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">03</span><h2>수요와 공급</h2><small>Supply and Demand</small></div>
+      <p class="def"><span>정의</span>수요는 구매자가 일정 가격에서 사고자 하는 양이고, 공급은 판매자가 일정 가격에서 팔고자 하는 양이다. 두 양이 같아지는 점에서 시장가격이 정해진다.</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>값이 오르면 사려는 사람은 줄고(수요의 법칙), 팔려는 사람은 늘어납니다(공급의 법칙). 값이 너무 높으면 물건이 남고, 너무 낮으면 모자랍니다. 남으면 값이 내려가고 모자라면 값이 올라가면서, 결국 <b>사려는 양과 팔려는 양이 같아지는 가격</b>에 자리를 잡습니다. 이것을 균형가격이라고 합니다.</p>
+            <p>사려는 사람이 갑자기 늘거나(수요 증가) 만들 수 있는 양이 갑자기 줄면(공급 감소), 균형가격은 올라갑니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>"값이 올라서 덜 산다"는 <b>수요량</b>이 줄어든 것이고, "유행이 지나 어떤 값에서도 덜 산다"는 <b>수요</b> 자체가 줄어든 것입니다. 앞의 것은 곡선 위에서 움직이는 것이고, 뒤의 것은 곡선 전체가 옮겨 가는 것입니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>값이 오르면 사려는 양은 줄고 팔려는 양은 는다</li>
+              <li>남으면 값이 내리고, 모자라면 값이 오른다</li>
+              <li>두 양이 같아지는 곳에서 시장가격이 정해진다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>2020년 코로나19 초기의 마스크</h3>
+            <p>2020년 초 코로나19가 퍼지자 마스크를 사려는 사람이 한꺼번에 몰렸지만, 공장이 하루아침에 생산을 늘릴 수는 없었습니다. 수요가 크게 늘고 공급은 따라가지 못하자 마스크 값이 뛰고 구하기도 어려워졌습니다. 정부는 2020년 3월 출생 연도에 따라 요일을 나눠 사는 '공적 마스크 5부제'를 시행했습니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#수요와공급">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 외부효과 -->
+  <section class="concept" id="c4">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">04</span><h2>외부효과</h2><small>Externality</small></div>
+      <p class="def"><span>정의</span>한 사람의 행동이 대가를 주고받지 않은 채 제3자의 후생에 영향을 미치는 현상</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>거래는 보통 사는 사람과 파는 사람 둘 사이에서 끝납니다. 그런데 어떤 행동은 거래에 끼지 않은 <b>제3자</b>에게 이익이나 손해를 줍니다. 그러면서도 그 대가는 오가지 않습니다.</p>
+            <p>남에게 손해를 주면 <b>부정적 외부효과</b>(공장 매연, 소음), 이익을 주면 <b>긍정적 외부효과</b>(백신 접종으로 주변 사람의 감염 위험도 줄어드는 것)입니다. 비용을 남이 대신 내 주니 부정적 외부효과가 있는 행동은 너무 많이, 긍정적 외부효과가 있는 행동은 너무 적게 일어납니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>값을 치르고 받은 피해는 외부효과가 아닙니다. 핵심은 <b>대가 없이</b> 넘어가는 영향입니다. 그래서 정부는 세금, 보조금, 규제로 그 비용이나 이익을 다시 행동한 사람에게 돌려주려 합니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>내 행동의 이익은 내가 갖는다</li>
+              <li>그런데 비용의 일부는 대가 없이 남이 진다</li>
+              <li>내가 다 내지 않으니 그 행동을 지나치게 많이 한다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>2007년 위성 파괴 실험과 우주 쓰레기</h3>
+            <p>2007년 중국은 자기 나라의 낡은 기상위성을 미사일로 맞혀 부수는 실험을 했습니다. 실험의 성과는 그 나라가 가졌지만, 이때 생긴 수많은 파편은 궤도에 남아 다른 나라 위성들까지 위험하게 만들었습니다. 궤도에는 주인이 없어서, 그 비용은 대가 없이 모든 나라가 나눠 집니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#외부효과">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 공공재와 공유자원 -->
+  <section class="concept" id="c5">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">05</span><h2>공공재와 공유자원</h2><small>Public Goods · Common Resources</small></div>
+      <p class="def"><span>정의</span>공공재는 배제성과 경합성이 모두 없는 재화다. 공유자원은 배제성은 없지만 경합성이 있는 재화다.</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p><b>배제성</b>은 돈을 내지 않은 사람이 쓰지 못하게 막을 수 있는가, <b>경합성</b>은 한 사람이 쓰면 다른 사람이 쓸 몫이 줄어드는가입니다. 이 두 기준으로 재화를 네 가지로 나눕니다.</p>
+            <table class="mini">
+              <tr><th></th><th>경합성 있음</th><th>경합성 없음</th></tr>
+              <tr><th>배제성 있음</th><td>사적재<br>아이스크림, 옷</td><td>클럽재(자연독점)<br>유료 케이블 TV</td></tr>
+              <tr><th>배제성 없음</th><td class="on"><b>공유자원</b><br>바다의 물고기, 고래</td><td class="pub"><b>공공재</b><br>국방, 등대, 불꽃놀이</td></tr>
+            </table>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>두 재화의 문제는 다릅니다. 공공재는 돈을 안 내도 쓸 수 있으니 <b>아무도 돈을 내려 하지 않아(무임승차) 너무 적게</b> 만들어집니다. 공유자원은 쓰면 줄어드는데 막을 수 없으니 <b>모두가 앞다투어 써서 너무 많이</b> 쓰입니다. 뒤의 것이 '공유지의 비극'입니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>막을 수 없으니 누구나 쓴다 (배제성 없음)</li>
+              <li>공공재: 안 내도 쓰니 아무도 돈을 안 낸다</li>
+              <li>공유자원: 쓰면 줄어드니 먼저 쓰려고 다툰다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>공유자원: 남극해의 흰긴수염고래</h3>
+            <p>먼바다의 고래는 어느 나라의 것도 아니어서 잡는 것을 막을 수 없었고, 한 배가 잡으면 다른 배가 잡을 고래는 줄었습니다. 각국 포경선이 앞다투어 잡으면서 남극해 흰긴수염고래는 거의 사라졌습니다. 국제포경위원회는 1982년 상업 포경 중단을 결정했고 1986년부터 시행했습니다.</p>
+          </div>
+          <div class="case-box">
+            <h3>공공재: 국방</h3>
+            <p>나라를 지키는 일은 세금을 낸 사람만 골라 지켜 줄 수 없고, 한 사람이 보호받는다고 다른 사람의 몫이 줄지도 않습니다. 그래서 시장에 맡기지 않고 정부가 세금으로 제공합니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#공유자원">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 죄수의 딜레마 -->
+  <section class="concept" id="c6">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">06</span><h2>죄수의 딜레마</h2><small>Prisoners' Dilemma</small></div>
+      <p class="def"><span>정의</span>두 사람이 협력하면 모두 이득인데도 각자 자기 이익을 좇아 협력하지 않아 둘 다 더 나쁜 결과를 맞는 상황</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>이름은 두 용의자 이야기에서 왔습니다. 따로 갇힌 두 사람이 모두 입을 다물면 둘 다 가벼운 벌을 받습니다. 그런데 상대가 입을 다물든 자백하든, <b>나는 자백하는 쪽이 늘 더 유리</b>하게 짜여 있습니다. 둘 다 같은 계산을 하니 결국 둘 다 자백하고, 둘 다 무거운 벌을 받습니다.</p>
+            <p>각자는 최선을 골랐는데 함께 보면 최악에 가까운 결과가 나옵니다. 서로 믿고 약속을 지키게 할 장치가 없기 때문입니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>사람들이 어리석어서 생기는 일이 아닙니다. <b>각자는 합리적으로 판단했는데도</b> 나쁜 결과가 나온다는 것이 핵심입니다. 그래서 개인의 마음가짐보다 약속을 지키게 하는 규칙, 같은 상대를 여러 번 만나는 반복 관계가 해결책이 됩니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>상대가 협력하면, 나는 배신하는 게 더 낫다</li>
+              <li>상대가 배신해도, 나는 배신하는 게 더 낫다</li>
+              <li>둘 다 배신해서 둘 다 손해를 본다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>미국 담배 회사들의 광고 경쟁</h3>
+            <p>담배 회사들은 상대가 광고하면 손님을 지키려고, 상대가 광고하지 않으면 손님을 뺏어 오려고 광고를 했습니다. 모두가 광고비를 쓰고도 손님 수는 크게 달라지지 않았습니다. 1971년 미국이 법으로 담배의 TV·라디오 광고를 금지하자, 이 법이 오히려 회사들의 광고 경쟁을 대신 멈춰 주었다는 분석이 있습니다(Cato Institute, 「Regulation」, 1979).</p>
+          </div>
+          <a class="more" href="dictionary.html#죄수의%20딜레마">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. GDP -->
+  <section class="concept" id="c7">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">07</span><h2>GDP(국내총생산)</h2><small>Gross Domestic Product</small></div>
+      <p class="def"><span>정의</span>일정 기간 한 나라 안에서 생산된 모든 최종 재화와 서비스의 시장가치</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>GDP는 한 나라 경제의 크기를 재는 자입니다. 정의의 낱말 하나하나에 뜻이 있습니다.</p>
+            <p><b>일정 기간</b>: 보통 1년이나 한 분기 동안 만든 것만 셉니다. 작년에 지은 집을 올해 사고팔아도 올해 GDP에는 들어가지 않습니다.<br>
+            <b>한 나라 안에서</b>: 누가 만들었는지가 아니라 어디서 만들었는지를 봅니다.<br>
+            <b>최종 재화</b>: 빵을 만드는 데 쓴 밀가루처럼 중간에 쓰인 것은 빼야 두 번 세지 않습니다.<br>
+            <b>시장가치</b>: 사과와 자동차를 함께 더하려고 모두 가격으로 바꿔 셉니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>물건 값만 올라도 GDP 숫자는 커집니다. 그래서 그해 가격으로 잰 <b>명목 GDP</b>와, 가격을 기준 해에 고정해 생산량 변화만 보는 <b>실질 GDP</b>를 나눠 봅니다. 또 GDP는 집안일이나 환경, 행복처럼 시장에서 거래되지 않는 것은 담지 못합니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>나라 안에서 1년 동안 만든 것을 모은다</li>
+              <li>중간에 쓰인 것은 빼고 최종 생산물만 남긴다</li>
+              <li>모두 가격으로 바꿔 더한 값이 GDP다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>현대자동차 미국 앨라배마 공장</h3>
+            <p>현대자동차는 미국 앨라배마주 몽고메리에 공장을 두고 자동차를 만듭니다. 한국 회사가 만들었어도 생산된 곳이 미국이므로 이 자동차는 미국의 GDP에 들어가고 한국의 GDP에는 들어가지 않습니다. 반대로 한국에 있는 외국 기업 공장에서 만든 물건은 한국의 GDP에 들어갑니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#국내총생산">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. 인플레이션 -->
+  <section class="concept" id="c8">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">08</span><h2>인플레이션</h2><small>Inflation</small></div>
+      <p class="def"><span>정의</span>경제 전체의 물가 수준이 지속적으로 오르는 현상</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>물가가 오르면 같은 돈으로 살 수 있는 물건이 줄어듭니다. 즉 <b>돈의 가치가 떨어지는 것</b>입니다. 지갑 속 만 원은 그대로인데, 그 만 원으로 살 수 있는 것이 해마다 줄어드는 셈입니다.</p>
+            <p>원인은 크게 두 가지로 설명합니다. 사려는 사람이 생산보다 많아서 값이 오르는 경우, 그리고 원자재 값이나 임금 같은 생산 비용이 올라서 값이 오르는 경우입니다. 오랜 기간에 걸친 큰 인플레이션은 대개 <b>돈이 너무 많이 풀려서</b> 생깁니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>배추 하나, 기름 하나의 값이 오른 것은 인플레이션이 아닙니다. <b>경제 전체의 물가</b>가 <b>계속</b> 오를 때 인플레이션이라고 합니다. 반대로 물가가 계속 내리는 것은 디플레이션입니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>시중에 풀린 돈이 만든 물건보다 빨리 늘어난다</li>
+              <li>같은 물건을 사는 데 더 많은 돈이 든다</li>
+              <li>물가가 오르고 돈의 가치는 떨어진다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>짐바브웨의 초인플레이션</h3>
+            <p>2000년대 후반 짐바브웨는 정부가 돈을 마구 찍어 내면서 물가가 걷잡을 수 없이 올랐습니다. 2009년에는 '100조 짐바브웨 달러'라는 지폐까지 나왔지만, 이 돈으로 살 수 있는 것은 많지 않았습니다. 결국 짐바브웨는 자기 나라 돈 대신 미국 달러 같은 외국 돈을 쓰게 되었습니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#인플레이션">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 실업 -->
+  <section class="concept" id="c9">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">09</span><h2>실업</h2><small>Unemployment</small></div>
+      <p class="def"><span>정의</span>일할 의사와 능력이 있는데도 일자리를 얻지 못한 상태</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>일자리가 없다고 모두 실업자는 아닙니다. 학생, 전업주부, 은퇴한 사람처럼 일할 생각이 없는 사람은 실업자가 아닙니다. <b>일하고 싶고, 일할 수 있고, 실제로 일자리를 찾고 있는데</b> 구하지 못한 사람이 실업자입니다.</p>
+            <p>실업은 원인에 따라 나눕니다. 더 맞는 일자리를 찾느라 잠시 쉬는 <b>마찰적 실업</b>, 산업이 바뀌어 내 기술이 필요 없어진 <b>구조적 실업</b>, 경기가 나빠져 회사들이 사람을 덜 뽑는 <b>경기적 실업</b>입니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>오래 일자리를 찾다가 포기한 <b>구직 단념자</b>는 '일자리를 찾고 있는 사람'이 아니어서 실업률 계산에서 빠집니다. 그래서 실업률이 내려가도 실제 사정이 좋아지지 않았을 수 있습니다. 실업률만 보지 말고 고용률도 함께 봐야 하는 까닭입니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>경기가 나빠져 물건이 덜 팔린다</li>
+              <li>기업이 생산을 줄이고 사람을 덜 뽑는다</li>
+              <li>일하고 싶어도 일자리를 못 얻는 사람이 늘어난다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>1997년 외환위기</h3>
+            <p>1997년 한국은 외환위기를 맞아 국제통화기금(IMF)의 지원을 받았습니다. 이 시기 많은 기업이 무너지거나 구조조정을 하면서 일자리를 잃는 사람이 크게 늘었습니다. 경기가 나빠져 생긴 실업, 곧 경기적 실업이 한꺼번에 터진 대표적인 예입니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#실업">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. 주식 -->
+  <section class="concept" id="c10">
+    <div class="wrap">
+      <div class="c-head"><span class="c-num">10</span><h2>주식</h2><small>Stock</small></div>
+      <p class="def"><span>정의</span>기업의 소유권 일부를 나타내는 증서로, 보유자는 기업 이익을 나눠 받을 권리를 가진다.</p>
+      <div class="grid2">
+        <div>
+          <div class="part">
+            <p class="label">쉽게 풀면</p>
+            <p>회사가 큰 사업을 하려면 많은 돈이 필요합니다. 회사는 소유권을 잘게 나눈 주식을 팔아 돈을 모으고, 주식을 산 사람은 그만큼 <b>회사의 주인(주주)</b>이 됩니다.</p>
+            <p>주주는 회사가 이익을 내면 그 일부를 <b>배당</b>으로 받고, 주주총회에서 가진 주식만큼 회사의 중요한 일에 표를 던질 수 있습니다. 회사의 앞날이 밝아 보이면 주식을 사려는 사람이 늘어 주가가 오르고, 어두워 보이면 주가가 내립니다.</p>
+          </div>
+          <div class="part">
+            <p class="label warn">헷갈리기 쉬운 점</p>
+            <p>주식은 빌려준 돈이 아닙니다. 회사에 돈을 빌려주는 <b>채권</b>은 정해진 이자와 원금을 돌려받지만, 주식은 회사가 잘되면 크게 얻고 잘못되면 투자한 돈을 잃을 수도 있습니다. 대신 주주의 손해는 투자한 돈까지로 한정됩니다.</p>
+          </div>
+        </div>
+        <div>
+          <div class="part">
+            <p class="label">생각의 흐름</p>
+            <ol class="flow">
+              <li>회사가 사업할 돈이 필요하다</li>
+              <li>소유권을 주식으로 나눠 팔아 돈을 모은다</li>
+              <li>주주는 이익을 나눠 받고, 위험도 함께 진다</li>
+            </ol>
+          </div>
+          <p class="label case">실제 사례</p>
+          <div class="case-box">
+            <h3>네덜란드 동인도회사</h3>
+            <p>1602년 세워진 네덜란드 동인도회사는 아시아와의 무역에 드는 큰돈을 모으려고 누구나 살 수 있는 주식을 발행했습니다. 배가 침몰하는 등 위험이 큰 사업이었기 때문에 많은 사람이 조금씩 나눠 투자하고 이익도 나눠 가진 것입니다. 흔히 세계 최초의 주식회사로 꼽힙니다.</p>
+          </div>
+          <a class="more" href="dictionary.html#주식">경제용어 사전에서 더 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/layout.js"></script>
+</body>
+</html>
