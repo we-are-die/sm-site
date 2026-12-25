@@ -446,12 +446,12 @@
   const end = document.querySelector("[data-pd-end]");
   const BETTER = { silent: "confess", confess: "confess" };   // 상대가 무엇을 하든 자백이 유리
   const MSG = {
-    silent: "상대가 침묵한다면, 나는 자백하는 쪽이 유리합니다. 나 혼자 풀려나니까요.",
+    silent: "상대가 침묵한다면, 나는 자백하는 쪽이 유리합니다. 나 혼자 풀려나기 때문입니다.",
     confess: "상대가 자백한다면, 나도 자백해야 나 혼자 무거운 벌을 받지 않습니다.",
   };
   const seen = new Set();
   if (end) end.hidden = true;
-  msg.textContent = "상대의 선택 두 가지를 모두 눌러 보세요.";
+  msg.textContent = "상대의 선택 두 가지를 모두 눌러 보십시오.";
 
   // 선: 상자 사이를 잇는 곡선을 SVG로 그린다 (화면 크기가 바뀌면 다시 그림)
   const NS = "http://www.w3.org/2000/svg";
