@@ -3,7 +3,7 @@
 const MENU = [
   ["index.html", "홈"],
   ["dictionary.html", "경제용어 사전"],
-  ["concepts.html", "핵심 개념 10"],
+  ["concepts.html", "핵심 개념 TOP 10"],
   ["cards.html", "카드뉴스"],
   ["about.html", "활동 소개"],
 ];
